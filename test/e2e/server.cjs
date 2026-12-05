@@ -15,6 +15,17 @@ if (generated.error || generated.status !== 0) {
   throw new Error(`Unable to generate video fixture: ${generated.error?.message || generated.stderr}`);
 }
 
+const dashDirectory = path.join(temporaryDirectory, 'dash');
+fs.mkdirSync(dashDirectory);
+const dash = spawnSync('ffmpeg', [
+  '-hide_banner', '-loglevel', 'error', '-i', fixture, '-map', '0:v:0', '-c', 'copy',
+  '-f', 'dash', '-seg_duration', '1', path.join(dashDirectory, 'manifest.mpd')
+], { encoding: 'utf8' });
+if (dash.error || dash.status !== 0) {
+  fs.rmSync(temporaryDirectory, { recursive: true });
+  throw new Error(`Unable to generate DASH fixture: ${dash.error?.message || dash.stderr}`);
+}
+
 process.on('exit', () => fs.rmSync(temporaryDirectory, { recursive: true, force: true }));
 const packed = spawnSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temporaryDirectory], {
   cwd: path.resolve(__dirname, '../..'), encoding: 'utf8'
@@ -60,6 +71,14 @@ const server = http.createServer((request, response) => {
   } else if (url.pathname === '/video.mp4') {
     content = fs.readFileSync(fixture);
     contentType = 'video/mp4';
+  } else if (/^\/dash\/(?:manifest\.mpd|(?:init|chunk)-stream\d+-\d+\.m4s|init-stream\d+\.m4s)$/.test(url.pathname)) {
+    const file = path.join(dashDirectory, path.basename(url.pathname));
+    if (!fs.existsSync(file)) {
+      response.writeHead(404).end('Not found');
+      return;
+    }
+    content = fs.readFileSync(file);
+    contentType = url.pathname.endsWith('.mpd') ? 'application/dash+xml' : 'video/mp4';
   } else {
     response.writeHead(404).end('Not found');
     return;

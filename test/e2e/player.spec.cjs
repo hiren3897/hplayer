@@ -64,6 +64,46 @@ test('packaged UMD entry exports a usable player to CommonJS consumers', async({
   expect(result.duration).toBeGreaterThan(0);
 });
 
+test('loads and plays a local DASH manifest and segments', async({ page }) => {
+  const requests = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith('/dash/')) requests.push(url.pathname);
+  });
+  const result = await page.evaluate(async() => {
+    const host = document.createElement('div');
+    const video = document.createElement('video');
+    video.muted = true;
+    host.appendChild(video);
+    document.body.appendChild(host);
+    const player = new HPlayer(video, host, { basic: { source: '/dash/manifest.mpd' } });
+    const events = [];
+    player.controls_.addEventListener(HPlayer.ASSET_LOADED, (event) => events.push(event.asset.source));
+    try {
+      await player.init_();
+      await video.play();
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('DASH playback did not advance')), 5000);
+        video.addEventListener('timeupdate', () => {
+          if (video.currentTime > 0.1) {
+            clearTimeout(timeout);
+            resolve();
+          }
+        });
+      });
+      return { events, currentTime: video.currentTime, duration: video.duration };
+    } finally {
+      await player.destroy();
+      host.remove();
+    }
+  });
+  expect(result.events).toEqual(['/dash/manifest.mpd']);
+  expect(result.duration).toBeGreaterThan(0);
+  expect(result.currentTime).toBeGreaterThan(0.1);
+  expect(requests).toContain('/dash/manifest.mpd');
+  expect(requests.some((url) => url.endsWith('.m4s'))).toBe(true);
+});
+
 test('reports a failed source without reporting it as loaded', async({ page }) => {
   const result = await page.evaluate(async() => {
     const host = document.createElement('div');
