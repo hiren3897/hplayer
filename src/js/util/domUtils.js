@@ -38,6 +38,30 @@ export const getAllChildElements = (tagName) => {
   return document.querySelectorAll(`${tagName}`);
 };
 
+export const createPopupListRow = (player, index) => {
+  const row = createHTMLElement('div');
+  row.classList.add('popup-list--row');
+  const number = createHTMLElement('div');
+  number.classList.add('popup-list--index');
+  number.textContent = String(index + 1);
+  const image = createHTMLElement('img');
+  if (player.avatar_url) image.setAttribute('src', player.avatar_url);
+  image.setAttribute('alt', 'avatar image');
+  const data = createHTMLElement('div');
+  data.classList.add('popup-list--data');
+  const title = createHTMLElement('h3');
+  title.textContent = player.title ?? '';
+  const description = createHTMLElement('p');
+  description.classList.add('popup-list-avatar--desc');
+  description.textContent = player.description ?? '';
+  data.appendChild(title);
+  data.appendChild(description);
+  row.appendChild(number);
+  row.appendChild(image);
+  row.appendChild(data);
+  return row;
+};
+
 export const createNextVideoPopupDialog = (containerConfig) => {
   const card = createHTMLElement('div');
   card.classList.add('redirect-video-card');

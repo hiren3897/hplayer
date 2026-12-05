@@ -258,6 +258,56 @@ test('playlist and redirect treat configured titles and thumbnails as data, not 
   expect(result.injectedImages).toEqual([0, 0]);
 });
 
+test('popup lists render text safely and refresh only the owning player', async({ page }) => {
+  const result = await page.evaluate(async() => {
+    const players = [];
+    const hosts = [];
+    const text = '<img src=x onerror=alert(1)>';
+    try {
+      for (const name of ['First', 'Second']) {
+        const host = document.createElement('div');
+        const video = document.createElement('video');
+        host.appendChild(video);
+        document.body.appendChild(host);
+        hosts.push(host);
+        const player = new HPlayer(video, host, {
+          basic: { source: '/video.mp4' },
+          advanced_features: [{
+            name: 'popup_list', visible: true,
+            data: { popup_title: text, popup_desc: text,
+              list: [{ title: name, description: text, avatar_url: '' }] }
+          }]
+        });
+        players.push(player);
+        await player.init_();
+      }
+      const popup = (index) => hosts[index].querySelector('.popup-list-container');
+      const initial = {
+        title: popup(0).querySelector('h2').textContent,
+        description: popup(0).querySelector('.popup-list--desc').textContent,
+        rowDescription: popup(0).querySelector('.popup-list-avatar--desc').textContent,
+        images: popup(0).querySelectorAll('img').length
+      };
+      players[0].refreshPopupList([{ title: text, description: text, avatar_url: '' }]);
+      let invalidError;
+      try { players[0].refreshPopupList([null]); } catch (error) { invalidError = error.message; }
+      return {
+        initial, invalidError,
+        titles: hosts.map((host) => host.querySelector('.popup-list--row h3').textContent),
+        counts: hosts.map((host) => host.querySelectorAll('.popup-list--row img').length)
+      };
+    } finally {
+      for (const player of players) await player.destroy();
+      for (const host of hosts) host.remove();
+    }
+  });
+  const text = '<img src=x onerror=alert(1)>';
+  expect(result.initial).toEqual({ title: text, description: text, rowDescription: text, images: 1 });
+  expect(result.titles).toEqual([text, 'Second']);
+  expect(result.counts).toEqual([1, 1]);
+  expect(result.invalidError).toContain('array of objects');
+});
+
 test('playlist can be opened and a video selected with the keyboard', async({ page }) => {
   await page.evaluate(async() => {
     const host = document.createElement('div');
