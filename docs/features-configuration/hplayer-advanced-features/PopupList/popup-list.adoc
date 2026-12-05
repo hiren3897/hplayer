@@ -81,6 +81,8 @@ hplayer.init_();
 === How to dynamically Update the popup list data
 
 - Create an array of list of data and trigger *yourPlayer.refreshPopupList(newData);*
+- Updates apply only to that player. Titles and descriptions are rendered as
+  text. The method throws if data is not an array or the feature is not configured.
 
 ==== Example
 [source,js]

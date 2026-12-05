@@ -30,6 +30,7 @@ import {ChapterService} from "./features/services/chapterService";
 import {checkAdvanceFeatureConfig, getSourceInfo} from "./hPlayerService";
 import {Localization} from "./localization";
 import { P1203DataCollector } from './qoePredictor/P1203DataCollector';
+import { createPopupListRow } from './util/domUtils';
 
 function normalizeUIConfiguration(configuration) {
     const normalized = {...configuration};
@@ -689,26 +690,18 @@ export default class HPlayer {
      * @param data - List of avatar data
      */
     refreshPopupList(data) {
-        const popupListChildes = document.querySelectorAll('.popup-list-container > .popup-list--row')
-        const popupListContainer = document.querySelector('.popup-list-container')
-        if (popupListContainer && popupListChildes) {
-            for (const child of popupListChildes) {
-                popupListContainer.removeChild(child)
-            }
-            for (const [i, player] of data.entries()) {
-                let html = `
-                  <div class="popup-list--row">
-                      <div class="popup-list--index">${i + 1}</div>
-                        <img src="${player.avatar_url ?? ''}" alt="avatar image">
-                        <div class="popup-list--data">
-                            <h3>${player.title}</h3>
-                            <p class="popup-list-avatar--desc">${player.description ?? ''}</p>
-                        </div>
-                 </div>
-                `;
-
-                popupListContainer.insertAdjacentHTML('beforeend', html);
-            }
+        if (!Array.isArray(data) || data.some((entry) => !entry || typeof entry !== 'object' || Array.isArray(entry))) {
+            throw new TypeError('Popup list data must be an array of objects.');
+        }
+        const popupListContainer = this.controls_.getVideoContainer().querySelector('.popup-list-container');
+        if (!popupListContainer) {
+            throw new Error('Popup list is not configured for this player.');
+        }
+        for (const child of popupListContainer.querySelectorAll(':scope > .popup-list--row')) {
+            child.remove();
+        }
+        for (const [i, player] of data.entries()) {
+            popupListContainer.appendChild(createPopupListRow(player, i));
         }
     }
 

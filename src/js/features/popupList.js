@@ -1,5 +1,5 @@
 import shaka from 'shaka-player/dist/shaka-player.ui';
-import { createButton, createHTMLElement } from '../util/domUtils';
+import { createButton, createHTMLElement, createPopupListRow } from '../util/domUtils';
 /**
  * This feature will be used to add a players list to the UI with all the information configured or provided by the clients.
  * @type {PopUpListPlayerDialog}
@@ -87,26 +87,16 @@ const PopUpListPlayerDialog = class extends shaka.ui.Element {
    *  like names, team, icon, otherinfo || title etc.
    * @param data
    */
-  populatePlayerListInsideContainer(data) {
-    const html = `
-      <h2>${this.playerPopUpListConfig_.popup_title ?? ''}</h2>
-      <p class="popup-list--desc ellipsis">${this.playerPopUpListConfig_.popup_desc ?? ''}</p>
-    `;
-    this.popupContainer_.insertAdjacentHTML('beforeend', html);
-
+  populatePlayerListInsideContainer() {
+    const heading = createHTMLElement('h2');
+    heading.textContent = this.playerPopUpListConfig_.popup_title ?? '';
+    const description = createHTMLElement('p');
+    description.classList.add('popup-list--desc', 'ellipsis');
+    description.textContent = this.playerPopUpListConfig_.popup_desc ?? '';
+    this.popupContainer_.appendChild(heading);
+    this.popupContainer_.appendChild(description);
     for (const [i, player] of this.playerPopUpListConfig_.list.entries()) {
-      const html = `
-            <div class="popup-list--row">
-                <div class="popup-list--index">${i + 1}</div>
-                <img src="${player.avatar_url ?? ''}" alt="avatar image">
-                <div class="popup-list--data">
-                    <h3>${player.title}</h3><br>
-                    <p class="popup-list-avatar--desc">${player.description ?? ''}</p>
-                </div>
-            </div>
-            
-        `;
-      this.popupContainer_.insertAdjacentHTML('beforeend', html);
+      this.popupContainer_.appendChild(createPopupListRow(player, i));
     }
   }
 };
