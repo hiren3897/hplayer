@@ -64,6 +64,104 @@ test('packaged UMD entry exports a usable player to CommonJS consumers', async({
   expect(result.duration).toBeGreaterThan(0);
 });
 
+test('loads and plays a local DASH manifest and segments', async({ page }) => {
+  const requests = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.startsWith('/dash/')) requests.push(url.pathname);
+  });
+  const result = await page.evaluate(async() => {
+    const host = document.createElement('div');
+    const video = document.createElement('video');
+    video.muted = true;
+    host.appendChild(video);
+    document.body.appendChild(host);
+    const player = new HPlayer(video, host, { basic: { source: '/dash/manifest.mpd' } });
+    const events = [];
+    player.controls_.addEventListener(HPlayer.ASSET_LOADED, (event) => events.push(event.asset.source));
+    try {
+      await player.init_();
+      await video.play();
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('DASH playback did not advance')), 5000);
+        video.addEventListener('timeupdate', () => {
+          if (video.currentTime > 0.1) {
+            clearTimeout(timeout);
+            resolve();
+          }
+        });
+      });
+      return { events, currentTime: video.currentTime, duration: video.duration };
+    } finally {
+      await player.destroy();
+      host.remove();
+    }
+  });
+  expect(result.events).toEqual(['/dash/manifest.mpd']);
+  expect(result.duration).toBeGreaterThan(0);
+  expect(result.currentTime).toBeGreaterThan(0.1);
+  expect(requests).toContain('/dash/manifest.mpd');
+  expect(requests.some((url) => url.endsWith('.m4s'))).toBe(true);
+});
+
+for (const [name, source, live] of [
+  ['HLS VOD', '/hls/vod.m3u8', false],
+  ['simulated sliding HLS live', '/hls/live.m3u8', true]
+]) {
+  test(`loads and plays ${name}`, async({ page }) => {
+    const requests = [];
+    const sequences = [];
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (url.pathname.startsWith('/hls/')) requests.push(url.pathname);
+    });
+    page.on('response', async(response) => {
+      if (new URL(response.url()).pathname === '/hls/live.m3u8') {
+        const match = (await response.text()).match(/#EXT-X-MEDIA-SEQUENCE:(\d+)/);
+        if (match) sequences.push(Number(match[1]));
+      }
+    });
+    const result = await page.evaluate(async({ source, live }) => {
+      const host = document.createElement('div');
+      const video = document.createElement('video');
+      video.muted = true;
+      host.appendChild(video);
+      document.body.appendChild(host);
+      const player = new HPlayer(video, host, { basic: { source } });
+      const events = [];
+      player.controls_.addEventListener(HPlayer.ASSET_LOADED, (event) => events.push(event.asset.source));
+      try {
+        await player.init_();
+        await video.play();
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error('HLS playback did not advance')), 8000);
+          video.addEventListener('timeupdate', () => {
+            if (video.currentTime > 0.1) {
+              clearTimeout(timeout);
+              resolve();
+            }
+          });
+        });
+        if (live) await new Promise((resolve) => setTimeout(resolve, 3000));
+        return { events, isLive: player.player_.isLive(), currentTime: video.currentTime };
+      } finally {
+        await player.destroy();
+        host.remove();
+      }
+    }, { source, live });
+    expect(result.events).toEqual([source]);
+    expect(result.isLive).toBe(live);
+    expect(result.currentTime).toBeGreaterThan(0.1);
+    expect(requests).toContain(source);
+    expect(requests.some((url) => url.endsWith('.ts'))).toBe(true);
+    if (live) {
+      expect(sequences.length).toBeGreaterThanOrEqual(2);
+      expect(sequences[0]).toBe(0);
+      expect(sequences.some((sequence) => sequence > sequences[0])).toBe(true);
+    }
+  });
+}
+
 test('reports a failed source without reporting it as loaded', async({ page }) => {
   const result = await page.evaluate(async() => {
     const host = document.createElement('div');

@@ -53,9 +53,11 @@ pnpm run test:e2e
 ```
 
 The browser tests package the current production bundle and use a locally
-generated video; build first to avoid testing an old bundle. They cover basic
-Chromium playback, a failed load and multi-player playlist isolation. They do
-not yet cover live, DRM, Cast, Safari, Firefox, or real mobile devices.
+generated MP4, DASH and HLS video; build first to avoid testing an old bundle.
+They cover Chromium playback, a simulated sliding HLS live playlist, a failed
+load, thumbnails and multi-player playlist isolation. The live fixture is not
+a real live encoder or low-latency test. DRM, Cast, Safari, Firefox and real
+mobile devices are not yet covered.
 
 Work on feature branches and open a PR to `staging`. GitHub Actions checks for
 high and critical dependency advisories, runs the unit tests, builds the SDK
