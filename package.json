@@ -2,7 +2,12 @@
   "name": "hplayer",
   "version": "0.0.1",
   "description": "Video Player",
-  "main": "index.html",
+  "main": "dist/HPlayer.bundle.js",
+  "files": [
+    "dist/HPlayer.bundle.js",
+    "dist/HPlayer.bundle.js.LICENSE.txt",
+    "dist/index.css"
+  ],
   "scripts": {
     "start": "webpack serve --config=webpack.config.dev.js --open",
     "build-prod": "webpack --config=webpack.config.prod.js",
@@ -11,7 +16,7 @@
     "build-demo": "pnpm run build-prod && webpack --config=webpack.config.demo.js",
     "test": "node --test test/*.test.cjs",
     "test:e2e": "playwright test",
-    "prepublishOnly": "pnpm run build-prod"
+    "prepack": "pnpm run build-prod"
   },
   "engines": {
     "node": ">=22.15.0"

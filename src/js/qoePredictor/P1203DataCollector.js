@@ -158,7 +158,7 @@ export class P1203DataCollector {
     const isBuffering = event.buffering;
     const currentTime = this.getCurrentTime();
 
-    if (isBuffering && !this.stallingStart_) {
+    if (isBuffering && this.stallingStart_ === null) {
       this.stallingStart_ = currentTime;
       console.log(`[P.1203] Stalling started at ${this.stallingStart_}s.`);
     } else if (!isBuffering && this.stallingStart_ !== null) {
@@ -188,7 +188,7 @@ export class P1203DataCollector {
         start: this.stallingStart_,
         duration: parseFloat((currentTime - this.stallingStart_).toFixed(3))
       });
-      thisingStart_ = null;
+      this.stallingStart_ = null;
     }
     console.log('[P.1203] Collector finalized and segments closed.');
   }

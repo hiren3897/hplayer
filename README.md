@@ -52,8 +52,8 @@ pnpm run build-demo
 pnpm run test:e2e
 ```
 
-The browser tests use the current production bundle and a locally generated
-video; build first to avoid testing an old bundle. They currently cover basic
+The browser tests package the current production bundle and use a locally
+generated video; build first to avoid testing an old bundle. They cover basic
 Chromium playback, a failed load and multi-player playlist isolation. They do
 not yet cover live, DRM, Cast, Safari, Firefox, or real mobile devices.
 
@@ -70,6 +70,10 @@ promotion are not configured yet; do not treat the CI artifact as a deployment.
 
 The production build exposes the `HPlayer` global from `dist/HPlayer.bundle.js`
 and styles from `dist/index.css`:
+
+The npm package includes the same UMD bundle and CSS; browser bundlers can
+import `hplayer` and `hplayer/dist/index.css`. The SDK requires a browser.
+`npm pack` or publishing runs the production build before packaging.
 
 ```js
 const player = new HPlayer(videoElement, containerElement, {

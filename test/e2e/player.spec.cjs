@@ -42,6 +42,28 @@ test('loads and plays a local video, then destroys the player', async({ page }) 
   expect(result.currentTime).toBeGreaterThan(0.1);
 });
 
+test('packaged UMD entry exports a usable player to CommonJS consumers', async({ page }) => {
+  const result = await page.evaluate(async() => {
+    const source = await (await fetch('/HPlayer.bundle.js')).text();
+    const module = { exports: {} };
+    new Function('module', 'exports', source)(module, module.exports);
+    const host = document.createElement('div');
+    const video = document.createElement('video');
+    host.appendChild(video);
+    document.body.appendChild(host);
+    const player = new module.exports(video, host, { basic: { source: '/video.mp4' } });
+    try {
+      await player.init_();
+      return { exportedType: typeof module.exports, duration: video.duration };
+    } finally {
+      await player.destroy();
+      host.remove();
+    }
+  });
+  expect(result.exportedType).toBe('function');
+  expect(result.duration).toBeGreaterThan(0);
+});
+
 test('reports a failed source without reporting it as loaded', async({ page }) => {
   const result = await page.evaluate(async() => {
     const host = document.createElement('div');

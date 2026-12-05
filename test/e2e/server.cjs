@@ -15,9 +15,25 @@ if (generated.error || generated.status !== 0) {
   throw new Error(`Unable to generate video fixture: ${generated.error?.message || generated.stderr}`);
 }
 
-const bundle = path.resolve(__dirname, '../../dist/HPlayer.bundle.js');
-const css = path.resolve(__dirname, '../../dist/index.css');
 process.on('exit', () => fs.rmSync(temporaryDirectory, { recursive: true, force: true }));
+const packed = spawnSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temporaryDirectory], {
+  cwd: path.resolve(__dirname, '../..'), encoding: 'utf8'
+});
+if (packed.error || packed.status !== 0) {
+  throw new Error(`Unable to pack SDK: ${packed.error?.message || packed.stderr}`);
+}
+const archive = path.join(temporaryDirectory, JSON.parse(packed.stdout)[0].filename);
+const extracted = spawnSync('tar', ['-xzf', archive, '-C', temporaryDirectory], { encoding: 'utf8' });
+if (extracted.error || extracted.status !== 0) {
+  throw new Error(`Unable to extract SDK package: ${extracted.error?.message || extracted.stderr}`);
+}
+const packageDirectory = path.join(temporaryDirectory, 'package');
+const manifest = JSON.parse(fs.readFileSync(path.join(packageDirectory, 'package.json'), 'utf8'));
+if (manifest.main !== 'dist/HPlayer.bundle.js') {
+  throw new Error(`Unexpected package entry point: ${manifest.main}`);
+}
+const bundle = path.join(packageDirectory, manifest.main);
+const css = path.join(packageDirectory, 'dist/index.css');
 fs.accessSync(bundle, fs.constants.R_OK);
 fs.accessSync(css, fs.constants.R_OK);
 const html = Buffer.from(`<!doctype html><html><head><meta charset="utf-8">
