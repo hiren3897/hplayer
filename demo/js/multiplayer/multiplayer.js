@@ -1,5 +1,5 @@
 const fullscreenButton = document.createElement('button');
-fullscreenButton.classList.add('hexa-fullscreen-btn');
+fullscreenButton.classList.add('h_player-fullscreen-btn');
 const fullscreenIcon = document.createElement('span');
 fullscreenIcon.classList.add('material-icons');
 fullscreenIcon.textContent = 'fullscreen';
@@ -9,10 +9,10 @@ fullscreenButton.appendChild(fullscreenIcon);
 document.addEventListener('fullscreenchange', () => {
   const parentVideoContainer = document.querySelector('#parent-multiplayer');
   if (document.fullscreenElement) {
-    parentVideoContainer.classList.add('hexa-onfullscreen');
+    parentVideoContainer.classList.add('h_player-onfullscreen');
     fullscreenIcon.textContent = 'fullscreen_exit';
   } else {
-    parentVideoContainer.classList.remove('hexa-onfullscreen');
+    parentVideoContainer.classList.remove('h_player-onfullscreen');
     fullscreenIcon.textContent = 'fullscreen';
   }
 });

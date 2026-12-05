@@ -24,7 +24,7 @@ const ImageOverlay = class extends shaka.ui.Element {
     this.backgroundImage = generateBackgroundImageURL(this.images);
     // Image Container
     this.imageContainer = createHTMLElement('div');
-    this.imageContainer.classList.add('hexa-image-overlay');
+    this.imageContainer.classList.add('h_player-image-overlay');
     this.imageContainer.style.backgroundImage = this.backgroundImage.join(',');
 
     // for dynamic update from the player globally
@@ -32,7 +32,7 @@ const ImageOverlay = class extends shaka.ui.Element {
 
     this.eventManager.listen(this.player, 'loaded', () => {
       // append on the video player level
-      const videoContainer = document.querySelector('.shaka-video-container');
+      const videoContainer = this.controls.getVideoContainer();
       videoContainer.appendChild(this.imageContainer);
     });
   }

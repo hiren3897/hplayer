@@ -22,14 +22,10 @@ const Thumbnails = class extends shaka.ui.Element {
     this.thumbnailsContainer_ = createHTMLElement('div');
     this.thumbnailsContainer_.classList.add('thumbnails-container');
 
-    this.parent.appendChild(this.thumbnailsContainer_);
+    this.controls.getVideoContainer().appendChild(this.thumbnailsContainer_);
 
-    // the canvas element in the dialog on with the image will be rendered
-    // FIXME use the duplicated player, video might not be the same size resolution
-    // Wait for duplicated player to be ready and use it rather than the original hplayer
-    this.canvas_ = createCanvas(this.controls.getVideo());
+    this.canvas_ = createCanvas();
     this.thumbnailsContainer_.appendChild(this.canvas_);
-    // Get a handle on the 2d context of the canvas element
 
     // SeekTime Element
     this.seekTimeLabel_ = createHTMLElement('p');
@@ -37,71 +33,115 @@ const Thumbnails = class extends shaka.ui.Element {
 
     // Throttle the drawing of thumbnails, for performance and network
     this.debouncedDelay = this.controls.getPlayer().thumbnails[0].debounce_delay;
-    // Used to apply a filter(one time) on previous thumbnail while waiting for the next one.
-    this.debounceOverlay = true;
-    // Timeout to draw next thumbnail
     this.timeoutNextDrawing = null;
 
     this.eventManager.listen(this.controls, Hplayer.ASSET_LOADED, e => {
-      this.createDuplicatePlayer();
+      this.createDuplicatePlayer(e.asset);
     });
+    this.eventManager.listen(this.player, 'unloading', () => this.clearDuplicatePlayer_());
 
-    // SeekBar only available after the video has started.
-    this.eventManager.listenOnce(this.video, 'play', () => {
-      this.shakaSeekbar_ = document.querySelector('.shaka-seek-bar');
-      this.shakaSeekbar_.style.cursor = 'pointer';
-      // Show thumbnail when mouse is hovering the seek bar
-      this.shakaSeekbar_.addEventListener('mousemove', (e) => {
-        const cursorPosition = Math.round(this.getCurrentPosition(e));
-        // Formatting the current time label in hh:mm:ss
-        const showHour = this.video.duration >= 3600;
-        this.seekTimeLabel_.textContent = this.buildTimeString(cursorPosition, showHour);
-        this.thumbnailsContainer_.style.display = 'block';
-        if (this.timeoutNextDrawing) {
-          clearTimeout(this.timeoutNextDrawing);
-          if (this.debounceOverlay) {
-            // Option 1
-            // clear previous thumbnail while mouse over the seekbar
-            // this.canvas_.getContext('2d').clearRect(0, 0, this.canvas_.width, this.canvas_.height);
-
-            // Option 2
-            // Apply a overlay with 0.5 opacity to previous thumbnail
-            // while waiting for green light(throttle delay) for new thumbnail
-            // const ctx = this.canvas_.getContext('2d');
-            // ctx.globalAlpha = 0.5;
-            // ctx.fillStyle = "white";
-            // ctx.fillRect(0, 0, this.canvas_.width, this.canvas_.height);
-            this.debounceOverlay = false;
-          }
-        }
-        this.timeoutNextDrawing = setTimeout(() => {
-          this.drawThumbnail(this.videoPlayer, this.canvas_, cursorPosition);
-          this.timeoutNextDrawing = null;
-          this.debounceOverlay = true;
-        }, this.debouncedDelay);
-      });
-      // Hide thumbnail on mouse leaving the Sikh bar
-      this.shakaSeekbar_.addEventListener('mouseleave', () => {
-        this.thumbnailsContainer_.style.display = 'none';
-      });
+    this.shakaSeekbar_ = this.controls.getControlsContainer().querySelector('.shaka-seek-bar');
+    if (!this.shakaSeekbar_) {
+      console.error('Unable to find the seek bar for thumbnail capture.');
+      return;
+    }
+    this.eventManager.listen(this.shakaSeekbar_, 'mousemove', (e) => {
+      if (!this.videoPlayer || !this.duplicateReady_) return;
+      const cursorPosition = Math.round(this.getCurrentPosition(e));
+      const showHour = this.video.duration >= 3600;
+      this.seekTimeLabel_.textContent = this.buildTimeString(cursorPosition, showHour);
+      this.thumbnailsContainer_.style.display = 'block';
+      clearTimeout(this.timeoutNextDrawing);
+      this.timeoutNextDrawing = setTimeout(() => {
+        this.drawThumbnail(this.videoPlayer, this.canvas_, cursorPosition);
+        this.timeoutNextDrawing = null;
+      }, this.debouncedDelay);
+    });
+    this.eventManager.listen(this.shakaSeekbar_, 'mouseleave', () => {
+      clearTimeout(this.timeoutNextDrawing);
+      this.timeoutNextDrawing = null;
+      this.thumbnailsContainer_.style.display = 'none';
     });
   }
 
   /**
-   * Create a hplayer duplicate, to be able to change its currentTime and generate thumbnails from it.
-   * TODO, check if when changing source the ole duplicatePlayer is completely destroyed
+   * Create a separate player for seeking without affecting playback.
    */
-  createDuplicatePlayer() {
+  createDuplicatePlayer(asset) {
+    this.clearDuplicatePlayer_();
     this.videoContainer = createHTMLElement('div');
     this.videoPlayer = createHTMLElement('video');
+    this.videoContainer.classList.add('thumbnail-capture-container');
+    this.videoContainer.setAttribute('aria-hidden', 'true');
     this.videoContainer.appendChild(this.videoPlayer);
-    this.duplicatedPlayer = new Hplayer(
-      this.videoPlayer,
-      this.videoContainer,
-      { basic: { ...this.controls.options.basic } }
-    );
-    this.duplicatedPlayer.init_();
-    this.duplicatedPlayer.video_.muted = true;
+    this.controls.getVideoContainer().appendChild(this.videoContainer);
+    this.videoPlayer.muted = true;
+    const player = this.duplicatedPlayer = new shaka.Player();
+    const video = this.videoPlayer;
+    this.onDuplicateSeeked_ = () => {
+      if (this.duplicatedPlayer !== player || !this.pendingThumbnail_) return;
+      this.pendingThumbnail_ = false;
+      const context = this.canvas_.getContext('2d');
+      context.drawImage(video, 0, 0, this.canvas_.width, this.canvas_.height);
+    };
+    video.addEventListener('seeked', this.onDuplicateSeeked_);
+    const reportError = (error) => {
+      if (this.duplicatedPlayer !== player) return;
+      console.error('Unable to load thumbnail capture video:', error);
+      const event = new Event(Hplayer.H_PLAYER_ERROR);
+      event.code = error?.code;
+      event.message = error?.message ?? String(error);
+      event.object = error;
+      this.controls.dispatchEvent(event);
+    };
+    Promise.resolve().then(() => {
+      if (this.duplicatedPlayer !== player) return;
+      const configuration = this.player.getConfiguration();
+      // The main UI's text displayer is bound to its own video container.
+      delete configuration.textDisplayFactory;
+      if (!player.configure(configuration)) {
+        throw new Error('Unable to configure the thumbnail capture player.');
+      }
+      return player.attach(video, false);
+    }).then(() => {
+      if (this.duplicatedPlayer !== player) return;
+      return player.load(asset.source);
+    }).then(() => {
+      if (this.duplicatedPlayer === player) this.duplicateReady_ = true;
+    }).catch(reportError);
+  }
+
+  clearDuplicatePlayer_() {
+    clearTimeout(this.timeoutNextDrawing);
+    this.timeoutNextDrawing = null;
+    this.duplicateReady_ = false;
+    this.thumbnailsContainer_.style.display = 'none';
+    this.canvas_.getContext('2d').clearRect(0, 0, this.canvas_.width, this.canvas_.height);
+    const player = this.duplicatedPlayer;
+    const container = this.videoContainer;
+    if (this.videoPlayer && this.onDuplicateSeeked_) {
+      this.videoPlayer.removeEventListener('seeked', this.onDuplicateSeeked_);
+    }
+    this.onDuplicateSeeked_ = null;
+    this.pendingThumbnail_ = false;
+    this.duplicatedPlayer = null;
+    this.videoPlayer = null;
+    this.videoContainer = null;
+    if (player) {
+      player.destroy().catch((error) => {
+        console.error('Unable to destroy thumbnail capture player:', error);
+      }).finally(() => {
+        container.remove();
+      });
+    } else if (container) {
+      container.remove();
+    }
+  }
+
+  release() {
+    this.clearDuplicatePlayer_();
+    this.thumbnailsContainer_.remove();
+    super.release();
   }
 
   /**
@@ -157,15 +197,15 @@ const Thumbnails = class extends shaka.ui.Element {
    * @description - It captures the current video screen and Draw the image on HTMLCanvasElement using canvas context.
    * @param {!HTMLVideoElement} video takes the latest screen on video
    * @param {!HTMLCanvasElement} canvas it is HTMLCanvasElement.getContext() object
-   * @param {!Event} e
+   * @param {number} cursorPosition
    */
   drawThumbnail(video, canvas, cursorPosition) {
-    video.currentTime = cursorPosition;
-    const context = canvas.getContext('2d');
-    // Define the size of the rectangle that will be filled (basically the entire element)
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    // Grab the image from the video
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    if (video.currentTime === cursorPosition && video.readyState >= 2) {
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    } else {
+      this.pendingThumbnail_ = true;
+      video.currentTime = cursorPosition;
+    }
   }
 };
 
@@ -187,19 +227,12 @@ shaka.ui.Controls.registerElement(
   /* This name will serve as a reference to the button in the UI configuration object */ 'thumbnails',
   new Thumbnails.Factory());
 
-/**
- *
- * @param {!HTMLMediaElement} video
- */
-function createCanvas(video) {
+function createCanvas() {
   const canvas_ = document.createElement('canvas');
   canvas_.classList.add('thumbnail');
 
-  const ratio = video.clientWidth / video.clientHeight;
-  // Define the required width as 100 pixels smaller than the actual video's width
-  canvas_.width = video.clientWidth - 100;
-  // Calculate the height based on the video's width and the ratio
-  canvas_.height = Math.round(canvas_.width / ratio);
+  canvas_.width = 160;
+  canvas_.height = 90;
 
   return canvas_;
 }

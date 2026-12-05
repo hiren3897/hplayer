@@ -1,6 +1,6 @@
 // Minimize button in the player.
 const minimizeButton = document.createElement('button');
-minimizeButton.classList.add('hexa-minimize-button');
+minimizeButton.classList.add('h_player-minimize-button');
 const minimizeIcon = document.createElement('span');
 minimizeIcon.classList.add('material-icons');
 minimizeIcon.classList.add('md-25');
@@ -11,7 +11,7 @@ minimizeButton.setAttribute('title', 'Hide Mini Player');
 
 // Open Mini player when minimized
 const openMiniPlayerButton = document.createElement('button');
-openMiniPlayerButton.classList.add('hexa-open-mini-player-button');
+openMiniPlayerButton.classList.add('h_player-open-mini-player-button');
 const openIcon = document.createElement('span');
 openIcon.classList.add('material-icons');
 openIcon.classList.add('md-25');

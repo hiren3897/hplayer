@@ -9,7 +9,7 @@ import { extractUrl } from '../util/sharedUtils';
  * @return {Promise<any>}
  */
 const loadPlayerPlatformManifest = async(playerPlatformConfig, videoId) => {
-  const endpoint = playerPlatformConfig.endpoint; // https://equidia-vodce-p-api.hexaglobe.net/video/info/
+  const endpoint = playerPlatformConfig.endpoint;
   const publicKey = playerPlatformConfig.publicKey; // 01NdvIX6xNbihxxc3U52RDBX9novEE47lA1ZmEDw
   const hash = playerPlatformConfig.hash; // 5d14e0c68ccdd850c11764ca09d8031a8d72308a0c27b4f2674a831b7421d6a0
   const expiresAt = playerPlatformConfig.expiresAt; // 1631711351

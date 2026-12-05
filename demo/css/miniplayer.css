@@ -1,4 +1,4 @@
-.shaka-video-container.hexa-mini-player {
+.shaka-video-container.h_player-mini-player {
     position: fixed;
     width: 300px;
     height: auto;
@@ -9,7 +9,7 @@
     z-index: 1000;
 }
 
-.hexa-open-mini-player-button {
+.h_player-open-mini-player-button {
     position: fixed;
     bottom: 0;
     top: auto;
@@ -19,20 +19,20 @@
     line-height: 0;
 }
 
-.shaka-video-container.hexa-mini-player .shaka-controls-button-panel>*.hexa-minimize-button {
+.shaka-video-container.h_player-mini-player .shaka-controls-button-panel>*.h_player-minimize-button {
     position: absolute;
     top: 0;
     right: 0;
 }
 
-.shaka-video-container.hexa-mini-player .hexa-dropdown-layout-container {
+.shaka-video-container.h_player-mini-player .h_player-dropdown-layout-container {
     top: -27px;
     left: -6px
 }
 
 /*
 Example for hiding other video controls and feature in the mini player UI
-.shaka-video-container.hexa-mini-player .forward-button,
+.shaka-video-container.h_player-mini-player .forward-button,
 .shaka-current-time,
 .shaka-volume-bar-container,
 .shaka-fullscreen-button,

@@ -40,7 +40,7 @@ const Tags = class extends shaka.ui.Element {
         this.tagsConfig_ = this.controls.getPlayer().tags;
         this.tagsData_ = await this.getTagsData(this.tagsConfig_.tagWebVtt, 'en', 'text/vtt');
         this.tagsService_ = new ChapterService(this.tagsData_, this.player, this.controls);
-        this.tagsService_.markChaptersOnTimeline('hexa-tags-container', 'tags');
+        this.tagsService_.markChaptersOnTimeline('h_player-tags-container', 'tags');
       });
     });
   }
@@ -55,15 +55,12 @@ const Tags = class extends shaka.ui.Element {
   async getTagsData(chapterUrl, language, mimeType) {
     await this.player.addChaptersTrack(`${chapterUrl}`, `${language}`, `${mimeType}`, 'metadata');
 
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        resolve(this.player.getChapters(`${language}`, 'metadata').map(chapter => ({
-          ...chapter,
-          color: `${this.parserColorsAndTitle(chapter.title).color}`,
-          title: `${this.parserColorsAndTitle(chapter.title).title}`
-        })));
-      }, 1.5 * 1000); // it by defaults requires a delay of 1.5 seconds to get the chapters
-    });
+    const chapters = await this.player.getChaptersAsync(language);
+    return chapters.map(chapter => ({
+      ...chapter,
+      color: `${this.parserColorsAndTitle(chapter.title).color}`,
+      title: `${this.parserColorsAndTitle(chapter.title).title}`
+    }));
   }
 
   parserColorsAndTitle(line) {
@@ -85,7 +82,7 @@ const Tags = class extends shaka.ui.Element {
 
   createTagContainer() {
     this.tagContainer_ = createHTMLElement('div');
-    this.tagContainer_.classList.add('hexa-tags-container');
+    this.tagContainer_.classList.add('h_player-tags-container');
     this.tagContainer_.classList.add('shaka-tooltips-on');
     this.shakaRangeContainer_.insertBefore(this.tagContainer_, this.shakaRangeContainer_.childNodes[0]);
   }

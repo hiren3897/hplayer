@@ -47,7 +47,7 @@ const expressMode = class extends shaka.ui.Element {
     this.expressbutton_.classList.add('express-mode-button');
     this.expressbutton_.classList.add('shaka-tooltip');
     const icon = document.createElement('span');
-    icon.classList.add('hexa-player-icons');
+    icon.classList.add('h_player-player-icons');
     icon.classList.add('md-25');
     icon.textContent = 'bolt';
     // icon.style.color = this.expressData?[0].color;
@@ -135,8 +135,8 @@ const expressMode = class extends shaka.ui.Element {
     const tagPosition = this.calculateTagPositions()
     const seekBarElement = this.controls.getControlsContainer().querySelector('.shaka-seek-bar-container');
     this.expressModeStartTag_ = createHTMLElement('span');
-    this.expressModeStartTag_.classList.add('hexa-player-icons');
-    this.expressModeStartTag_.classList.add('hexa-express-start-tag')
+    this.expressModeStartTag_.classList.add('h_player-player-icons');
+    this.expressModeStartTag_.classList.add('h_player-express-start-tag')
     this.expressModeStartTag_.style.left = `${tagPosition.startFrac * 100}%`;
     this.expressModeStartTag_.style.display = 'none';
     this.expressModeStartTag_.classList.add('md-25');
@@ -144,8 +144,8 @@ const expressMode = class extends shaka.ui.Element {
     seekBarElement.appendChild(this.expressModeStartTag_)
 
     this.expressModeEndTag_ = createHTMLElement('span');
-    this.expressModeEndTag_.classList.add('hexa-player-icons');
-    this.expressModeEndTag_.classList.add('hexa-express-end-tag')
+    this.expressModeEndTag_.classList.add('h_player-player-icons');
+    this.expressModeEndTag_.classList.add('h_player-express-end-tag')
     this.expressModeEndTag_.style.left = `${tagPosition.endFrac * 100}%`
     this.expressModeEndTag_.style.display = 'none';
     this.expressModeEndTag_.classList.add('md-30');
@@ -187,7 +187,7 @@ const expressMode = class extends shaka.ui.Element {
    */
   createExpressSpeedLabel() {
     this.expressSpeedLabel_ = createHTMLElement('div');
-    this.expressSpeedLabel_.classList.add('hexa-express-speed-label')
+    this.expressSpeedLabel_.classList.add('h_player-express-speed-label')
     this.expressSpeedLabel_.textContent = `${this.expressData.express_speed}x`;
     this.expressSpeedLabel_.style.fontSize = '15px';
     this.expressSpeedLabel_.style.fontWeight = 'bold';

@@ -1,4 +1,4 @@
-.hexa-notification-wrapper {
+.h_player-notification-wrapper {
   overflow: hidden;
   position: absolute;
   width: 50%;
@@ -25,19 +25,19 @@
   cursor: pointer;
 }
 
-.hexa-alert-label {
+.h_player-alert-label {
   opacity: 1;
   color: black;
   font-weight: bolder;
   padding: 4px;
 }
 
-.hexa-display {
+.h_player-display {
   animation: slide-in 0.5s forwards;
   -webkit-animation: slide-in 0.5s forwards;
 }
 
-.hexa-destroy {
+.h_player-destroy {
   animation: slide-out 0.5s forwards;
   -webkit-animation: slide-out 0.5s forwards;
 }

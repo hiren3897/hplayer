@@ -1,21 +1,5 @@
 /* Mobile devices (landscape tablets, 812px and down) */
 @media only screen and (max-device-width: 812px) {
-  .playlist-dialog-container {
-    height: 270px;
-    width: 200px;
-  }
-
-  .hexa-highlight-current-video {
-    width: 192px;
-  }
-  .playlist-video-card {
-    height: 30px;
-    width: 73px;
-  }
-
-  .playlist-video-title {
-    width: 80px
-  }
   /*Redirect*/
   .redirect-container .redirect-video-card {
     background-repeat: no-repeat;
@@ -31,7 +15,7 @@
     width: 89px;
   }
 
-  .redirect-video-card .hexa-redirect-message {
+  .redirect-video-card .h_player-redirect-message {
     bottom: 0;
     font-size: smaller;
     font-weight: 700;
@@ -51,7 +35,7 @@
     margin-top: -4px;
   }
 
-  .redirect-video-card #hexa-redirect-clock {
+  .redirect-video-card #h_player-redirect-clock {
     background-repeat: no-repeat;
     background-size: contain;
     border-radius: 50%;
@@ -65,7 +49,7 @@
     width: 20px;
   }
 
-  .redirect-video-card #hexa-redirect-seconds {
+  .redirect-video-card #h_player-redirect-seconds {
     display: block;
     font-size: smaller;
     margin-top: 8px;

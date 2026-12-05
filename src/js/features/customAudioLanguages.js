@@ -42,7 +42,7 @@ const CustomAudioLanguages = class extends shaka.ui.Element {
     this.customAudiolanguageButton_.setAttribute('data-i18n-aria-label-key', 'custom-audio-language-title');
 
     const customAudioLanguageButtonIcon_ = createHTMLElement('span');
-    customAudioLanguageButtonIcon_.classList.add('hexa-player-icons');
+    customAudioLanguageButtonIcon_.classList.add('h_player-player-icons');
     customAudioLanguageButtonIcon_.classList.add('md-25');
     customAudioLanguageButtonIcon_.textContent = 'headphones';
     customAudioLanguageButtonIcon_.style.color = this.backwardConfig_?.color;
@@ -85,7 +85,7 @@ const CustomAudioLanguages = class extends shaka.ui.Element {
     });
 
     const selectedIcon = createHTMLElement('span');
-    selectedIcon.classList.add('hexa-player-icons');
+    selectedIcon.classList.add('h_player-player-icons');
     selectedIcon.classList.add('custom-audio-icon');
     selectedIcon.classList.add('md-25');
     selectedIcon.textContent = 'done';

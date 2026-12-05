@@ -3,13 +3,13 @@ const options = {
     poster: 'https://picsum.photos/640/360',
     videoId: 'playerPlatform:20210901_33951609_00000HR',
   },
-  hexa_configurations: {
+  h_player_configurations: {
     player_platform: {
-      endpoint: 'https://equidia-vodce-p-api.hexaglobe.net/video/info',
-      publicKey: 'b16d48525feb78bb5f729ab781e2b3cc',
-      hash: '03bbf347999d0e36882bcb3be9761e57ecf84af7f7922a81b76826edc014aa8e',
-      expiresAt: '1631785491',
-      // https://equidia-vodce-p-api.hexaglobe.net/video/info/20210901_33951609_00000HR/b16d48525feb78bb5f729ab781e2b3cc/03bbf347999d0e36882bcb3be9761e57ecf84af7f7922a81b76826edc014aa8e/1631785491
+      // Replace these placeholders with your own service configuration.
+      endpoint: 'https://example.invalid/video/info',
+      publicKey: 'YOUR_PUBLIC_KEY',
+      hash: 'YOUR_HASH',
+      expiresAt: 'YOUR_EXPIRY',
     },
   },
   ui_configuration: {

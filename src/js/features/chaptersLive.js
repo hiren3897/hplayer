@@ -94,7 +94,7 @@ const ChaptersLive = class extends shaka.ui.Element {
       this.shakaRangeContainer_ = this.controls.getControlsContainer().querySelector('.shaka-seek-bar-container');
       this.shakaRangeContainer_.insertBefore(this.liveChapterMarkerContainer_, this.shakaRangeContainer_.childNodes[0]);
       this.chapterService_ = new ChapterService(this.liveChapters_, this.player, this.controls);
-      this.chapterService_.markChaptersOnTimeline('hexa-live-chapter-markers');
+      this.chapterService_.markChaptersOnTimeline('h_player-live-chapter-markers');
 
       if (this.shakaSeekbar_) {
         /**
@@ -147,7 +147,7 @@ const ChaptersLive = class extends shaka.ui.Element {
         this.eventManager.listen(this.shakaSeekbar_, 'mouseleave', (event) => {
           this.liveChapterTitleElement_.textContent = '';
           this.liveChapterTitleElement_.style.display = "none";
-          this.controls.getControlsContainer().querySelectorAll('.hexa-live-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)');
+          this.controls.getControlsContainer().querySelectorAll('.h_player-live-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)');
         })
 
         /**
@@ -180,7 +180,7 @@ const ChaptersLive = class extends shaka.ui.Element {
         this.eventManager.listen(this.shakaSeekbar_, 'touchend', (event) => {
           this.liveChapterTitleElement_.textContent = '';
           this.liveChapterTitleElement_.style.display = "none";
-          this.controls.getControlsContainer().querySelectorAll('.hexa-live-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)');
+          this.controls.getControlsContainer().querySelectorAll('.h_player-live-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)');
         })
       }
     })
@@ -196,7 +196,7 @@ const ChaptersLive = class extends shaka.ui.Element {
         // const notificationEvent = new Event(NotificationService.LOAD_NOTIFICATION);
         // notificationEvent.notificationConfig = {
         //   title: 'INFO',
-        //   style: 'hexa-notification-info', // a css class
+        //   style: 'h_player-notification-info', // a css class
         //   message: this.generateNoChapterAvailableMessage('next'),
         //   actions: ['close'],
         //   seconds: 1.5
@@ -227,7 +227,7 @@ const ChaptersLive = class extends shaka.ui.Element {
         // const notificationEvent = new Event(NotificationService.LOAD_NOTIFICATION);
         // notificationEvent.notificationConfig = {
         //   title: 'INFO',
-        //   style: 'hexa-notification-info', // a css class
+        //   style: 'h_player-notification-info', // a css class
         //   message: this.generateNoChapterAvailableMessage('prev'),
         //   actions: ['close'],
         //   seconds: 1.5
@@ -255,7 +255,7 @@ const ChaptersLive = class extends shaka.ui.Element {
     this.previousLiveChapterButton_.classList.add('previous-chapter-button');
     this.previousLiveChapterButton_.classList.add('shaka-tooltip');
     const previousIcon_ = createHTMLElement('span');
-    previousIcon_.classList.add('hexa-player-icons');
+    previousIcon_.classList.add('h_player-player-icons');
     previousIcon_.classList.add('md-25');
     previousIcon_.textContent = 'chevron_left';
     this.previousLiveChapterButton_.appendChild(previousIcon_);
@@ -266,7 +266,7 @@ const ChaptersLive = class extends shaka.ui.Element {
     this.nextLiveChapterButton_.classList.add('next-chapter-button');
     this.nextLiveChapterButton_.classList.add('shaka-tooltip');
     const nextIcon_ = createHTMLElement('span');
-    nextIcon_.classList.add('hexa-player-icons');
+    nextIcon_.classList.add('h_player-player-icons');
     nextIcon_.classList.add('md-25');
     nextIcon_.textContent = 'chevron_right';
     this.nextLiveChapterButton_.appendChild(nextIcon_);
@@ -278,7 +278,7 @@ const ChaptersLive = class extends shaka.ui.Element {
    */
   createLiveChapterMarkersContainer() {
     this.liveChapterMarkerContainer_ = createHTMLElement('div')
-    this.liveChapterMarkerContainer_.classList.add('hexa-live-chapter-markers');
+    this.liveChapterMarkerContainer_.classList.add('h_player-live-chapter-markers');
   }
 
   /**
@@ -286,7 +286,7 @@ const ChaptersLive = class extends shaka.ui.Element {
    */
   createLiveChapterTitleElement() {
     this.liveChapterTitleElement_ = createHTMLElement('div');
-    this.liveChapterTitleElement_.classList.add('hexa-live-chapter-title');
+    this.liveChapterTitleElement_.classList.add('h_player-live-chapter-title');
     this.liveChapterTitleElement_.style.display = "none";
     this.controls.getControlsContainer().appendChild(this.liveChapterTitleElement_)
   }

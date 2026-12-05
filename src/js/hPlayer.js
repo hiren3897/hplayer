@@ -31,6 +31,22 @@ import {checkAdvanceFeatureConfig, getSourceInfo} from "./hPlayerService";
 import {Localization} from "./localization";
 import { P1203DataCollector } from './qoePredictor/P1203DataCollector';
 
+function normalizeUIConfiguration(configuration) {
+    const normalized = {...configuration};
+    if ('addBigPlayButton' in normalized) {
+        if (!('bigButtons' in normalized)) {
+            normalized.bigButtons = normalized.addBigPlayButton ? ['play_pause'] : [];
+        }
+        delete normalized.addBigPlayButton;
+    }
+    for (const key of ['controlPanelElements', 'overflowMenuButtons']) {
+        if (normalized[key]) {
+            normalized[key] = normalized[key].map((button) => button === 'airplay' ? 'remote' : button);
+        }
+    }
+    return normalized;
+}
+
 /**
  * HPlayer Main Class.
  * It will implement all functions and methods to setup, configure the ui
@@ -41,8 +57,8 @@ export default class HPlayer {
 
     static LOAD_ASSET = 'loadSource_';
     static ASSET_LOADED = 'loadSource_success';
-    static HEXA_PLAYER_ERROR = 'hexa_player_error';
-    static HEXA_PLAYER_GEO_BLOCKING_ERROR = 'hexa_player_geo_blocking_error';
+    static H_PLAYER_ERROR = 'h_player_player_error';
+    static H_PLAYER_GEO_BLOCKING_ERROR = 'h_player_player_geo_blocking_error';
     static LOAD_METADATA = 'loadmetadata';
     static METADATA_LOADED = 'loadmetadata_success';
     static OVERFLOW_MENU_OPEN = 'overflowmenuopen';
@@ -58,23 +74,20 @@ export default class HPlayer {
         shaka.polyfill.installAll();
         // Check to see if the browser supports the basic APIs Shaka needs.
         if (!shaka.Player.isBrowserSupported()) {
-            console.error('Shaka Player does not support this browser. ' +
-                'Please see https://tinyurl.com/y7s4j9tr for the list of ' +
-                'supported browsers.');
-
-            // After scanning the page for elements, fire a special "loaded" event for
-            // when the load fails. This will allow the page to react to the failure.
-            shaka.ui.Overlay.dispatchLoadedEvent_('shaka-ui-load-failed',
-                shaka.ui.Overlay.FailReasonCode.NO_BROWSER_SUPPORT);
-            return;
+            throw new Error('Shaka Player does not support this browser. ' +
+                'See https://shaka-player-demo.appspot.com/docs/api/tutorial-support.html for supported browsers.');
         }
         // "local" because it is for local playback only, as opposed to the player proxy
         // object, which will route your calls to the ChromeCast receiver as necessary.
-        const localPlayer = new shaka.Player(videoElement);
+        const localPlayer = new shaka.Player();
         // "Overlay" because the UI will add DOM elements inside the container,
         // to visually overlay the video element
         this.ui_ = new shaka.ui.Overlay(localPlayer, videoContainerElement,
             videoElement);
+        this.attachPromise_ = localPlayer.attach(videoElement);
+        this.attachPromise_.catch((error) => {
+            console.error('Unable to attach the player to the video element:', error);
+        });
 
         /**
          *
@@ -100,7 +113,7 @@ export default class HPlayer {
         this.player_.shakaVersion = shaka.Player.version;
 
         /**
-         * Hexa-Player version
+         * HPlayer version
          * @type {string}
          */
         this.player_.hplayerVersion = process.env.VERSION;
@@ -112,7 +125,7 @@ export default class HPlayer {
         this.loadSourceAsset_ = null;
 
         /**
-         * Custom options for HexaPlayer
+         * Custom options for HPlayer
          * @type {Object}
          * @public
          */
@@ -131,13 +144,18 @@ export default class HPlayer {
 
         this.noUrlExtension = false;
 
-        this.controls_.addEventListener(HPlayer.LOAD_ASSET, (event) => {
-            this.loadSource_(event.asset);
-        });
+        this.onLoadAsset_ = (event) => {
+            this.enqueueAssetOperation_(() => this.loadSource_(event.asset)).catch((error) => {
+                if (!this.destroyed_) {
+                    this.onPlayerError_(error);
+                    this.showErrorNotification(error?.message ?? String(error));
+                }
+            });
+        };
+        this.controls_.addEventListener(HPlayer.LOAD_ASSET, this.onLoadAsset_);
 
-        document.addEventListener(HPlayer.LOAD_METADATA, (event) => {
-            this.setVideoMetaData(event.videoMetaData)
-        })
+        this.onLoadMetadata_ = (event) => this.setVideoMetaData(event.videoMetaData);
+        document.addEventListener(HPlayer.LOAD_METADATA, this.onLoadMetadata_);
 
         this.notificationService = new NotificationService(this.controls_)
         /**
@@ -154,29 +172,35 @@ export default class HPlayer {
      * @return {Promise<void>}
      */
     init_() {
+        if (this.destroyed_) {
+            return Promise.reject(new Error('Cannot initialize a destroyed player.'));
+        }
+        if (!this.initializationPromise_) {
+            this.initializationPromise_ = this.initialize_();
+        }
+        return this.initializationPromise_;
+    }
 
-        this.configureUI_();
+    async initialize_() {
         this.configurePlayer_();
-        this.controls_.addEventListener('error', this.onUIErrorEvent_);
-        this.player_.addEventListener('error', this.onPlayerErrorEvent_);
-
-        this.loadSource_(this.options_.basic);
-
+        this.controls_.addEventListener('error', this.onUIErrorEvent_.bind(this));
+        this.player_.addEventListener('error', this.onPlayerErrorEvent_.bind(this));
         this.localization_  = new Localization(this.controls_);
+        await this.configureUI_();
+        if (this.destroyed_) {
+            return;
+        }
 
         // Handle the PIP mode for multiple PIP request triggered from many players.
-        this.controls_.getLocalVideo().addEventListener('leavepictureinpicture', () => {
-            this.onExitPipDestroyPlayer_()
-        })
+        this.onLeavePictureInPicture_ = () => this.onExitPipDestroyPlayer_();
+        this.controls_.getLocalVideo().addEventListener('leavepictureinpicture', this.onLeavePictureInPicture_);
 
         this.iOSForceFullscreenButtonToUseWebKitFullScreen()
 
         // because it needs the player to setup first and then we dispatch the event
-        setTimeout(() => {
+        this.metadataTimer_ = setTimeout(() => {
             if (Object.entries(this.videoMetadata_).length > 0) {
-                const loadVideoMetadata = new Event(HPlayer.LOAD_METADATA);
-                loadVideoMetadata.videoMetaData = this.videoMetadata_;
-                document.dispatchEvent(loadVideoMetadata);
+                this.setVideoMetaData(this.videoMetadata_);
             }
         }, 500)
 
@@ -187,8 +211,9 @@ export default class HPlayer {
             this.onOverflowMenuOpenHandler()
         }
 
-        const collector = new P1203DataCollector(this.player_, this.video_);
-        window.collector = collector 
+        this.collector_ = new P1203DataCollector(this.player_, this.video_);
+        window.collector = this.collector_;
+        await this.loadSource_(this.options_.basic);
     }
 
     /**
@@ -200,12 +225,16 @@ export default class HPlayer {
         // get default UI configurations
         let uiConfiguration = {
             ...this.ui_.getConfiguration(),
-            ...this.options_.ui_configuration
+            ...normalizeUIConfiguration(this.options_.ui_configuration)
         };
 
-        if (this.options_?.hexa_configurations?.player_platform) {
-            const thumbnailsConfig =  await getPlayerPlatformThumbnailsConfig(this.options_.basic, this.options_?.hexa_configurations?.player_platform);
+        if (this.options_?.h_player_configurations?.player_platform) {
+            const thumbnailsConfig =  await getPlayerPlatformThumbnailsConfig(this.options_.basic, this.options_?.h_player_configurations?.player_platform);
+            if (this.destroyed_) {
+                return;
+            }
             if (typeof (thumbnailsConfig.data.webVttInfo.url) !== 'undefined') {
+                this.options_.advanced_features ??= [];
                 this.options_.advanced_features.push(thumbnailsConfig)
             }
         }
@@ -248,7 +277,9 @@ export default class HPlayer {
         const ua = (new UAParser()).getResult();
         if (ua.os.name === 'iOS' || ua.os.name === 'Mac OS' && ua.browser.name === 'Safari' && parseFloat(ua.browser.version) >= 12.1) {
             const qualityFeatureIndex = uiConfiguration.overflowMenuButtons.indexOf('quality')
-            uiConfiguration.overflowMenuButtons.splice(qualityFeatureIndex, 1)
+            if (qualityFeatureIndex !== -1) {
+                uiConfiguration.overflowMenuButtons.splice(qualityFeatureIndex, 1)
+            }
         }
 
         // configure if the advanced features have been configured by the client
@@ -328,7 +359,7 @@ export default class HPlayer {
      * @param config {shaka.extern.UIConfiguration}
      */
     reConfigureUI(config) {
-        this.ui_.configure(config);
+        this.ui_.configure(normalizeUIConfiguration(config));
     }
 
     /**
@@ -340,7 +371,23 @@ export default class HPlayer {
         // configuring the client desired configuration in the player config from options.
         if (this.options_.player_configurations) {
             this.player_.resetConfiguration();
-            this.player_.configure(this.options_.player_configurations);
+            const config = this.options_.player_configurations;
+            const advanced = config.drm?.advanced;
+            const normalizedAdvanced = advanced && Object.fromEntries(
+                Object.entries(advanced).map(([keySystem, settings]) => {
+                    const normalized = {...settings};
+                    for (const field of ['audioRobustness', 'videoRobustness']) {
+                        if (typeof normalized[field] === 'string') {
+                            normalized[field] = [normalized[field]];
+                        }
+                    }
+                    return [keySystem, normalized];
+                })
+            );
+            this.player_.configure(advanced ? {
+                ...config,
+                drm: {...config.drm, advanced: normalizedAdvanced}
+            } : config);
         }
     }
 
@@ -380,9 +427,32 @@ export default class HPlayer {
      * @param options - hplayer options.
      */
     loadAssets_(options) {
-        if (!options.basic?.source) {
-            console.error('No source configuration found.')
-            return
+        return this.enqueueAssetOperation_(() => this.loadAssetsInternal_(options));
+    }
+
+    enqueueAssetOperation_(operation) {
+        if (this.destroyed_) {
+            return Promise.reject(new Error('Cannot load assets on a destroyed player.'));
+        }
+        if (!this.initializationPromise_) {
+            return Promise.reject(new Error('Initialize the player before loading assets.'));
+        }
+        const run = async() => {
+            await this.initializationPromise_;
+            if (this.destroyed_) {
+                throw new Error('Cannot load assets on a destroyed player.');
+            }
+            return operation();
+        };
+        const previous = this.assetOperations_ || Promise.resolve();
+        const result = previous.then(run, run);
+        this.assetOperations_ = result;
+        return result;
+    }
+
+    async loadAssetsInternal_(options) {
+        if (!options?.basic?.source) {
+            throw new Error('No source configuration found.');
         }
 
         this.options_ = mergeDeep(this.options_, options)
@@ -407,12 +477,16 @@ export default class HPlayer {
                         return acc;
                     }
                 }, []);
-                this.configureUI_();
+                await this.configureUI_();
             } else {
                 this.options_.advanced_features = options.advanced_features
-                this.configureUI_()
+                await this.configureUI_()
             }
 
+        }
+
+        if (this.destroyed_) {
+            return;
         }
 
         if (options.player_configurations) {
@@ -423,42 +497,61 @@ export default class HPlayer {
         // destroy all active notifications on video change.
         const notifications = this.notificationService.getActiveNotifications()
         if (notifications) {
-            for (const notification of notifications) {
+            for (const notification of [...notifications]) {
                 this.notificationService.destroy(notification.id_)
             }
         }
 
         if (options.basic) {
-            this.loadSource_(options.basic);
+            await this.loadSource_(options.basic);
         }
 
         // temp fix for iOS {it is resolved in v4.0}
-        this.iOSForceFullscreenButtonToUseWebKitFullScreen()
+        if (!this.destroyed_) {
+            this.iOSForceFullscreenButtonToUseWebKitFullScreen()
+        }
     }
 
     /**
      * This function will be used to load video url in the player.
      */
     async loadSource_(asset) {
+        if (this.destroyed_) {
+            throw new Error('Cannot load a source on a destroyed player.');
+        }
         if (!asset) {
+            return;
+        }
+
+        const loadSequence = this.loadSequence_ = (this.loadSequence_ || 0) + 1;
+        const isCurrentLoad = () => !this.destroyed_ && this.loadSequence_ === loadSequence;
+        await this.attachPromise_;
+        if (!isCurrentLoad()) {
             return;
         }
 
         if (asset.drm_licence && asset.drm_licence !== "undefined") {
             const playerConfig = this.player_.getConfiguration();
-            playerConfig.drm.servers = await this.drmConfigurations_(asset);
+            const servers = await this.drmConfigurations_(asset);
+            if (!isCurrentLoad()) {
+                return;
+            }
+            playerConfig.drm.servers = servers;
             this.player_.configure(playerConfig);
         }
 
         if (asset.serverCertificate && asset.drm_licence !== "undefined") {
             const playerConfig = this.player_.getConfiguration();
             let fairplayCertUint8 = await this.fairplayServerCertConfig_(asset)
+            if (!isCurrentLoad()) {
+                return;
+            }
             playerConfig.drm = {
                 advanced: {
                     "com.apple.fps.1_0": {
                         serverCertificate: fairplayCertUint8,
-                        'videoRobustness': 'SW_SECURE_CRYPTO',
-                        'audioRobustness': 'SW_SECURE_CRYPTO',
+                        'videoRobustness': ['SW_SECURE_CRYPTO'],
+                        'audioRobustness': ['SW_SECURE_CRYPTO'],
                     }
                 }
             }
@@ -511,13 +604,13 @@ export default class HPlayer {
             //         const loadNotificationEvent = new Event(NotificationService.LOAD_NOTIFICATION);
             //         loadNotificationEvent.notificationConfig = {
             //             title: 'ERROR',
-            //             style: 'hexa-notification-error',
+            //             style: 'h_player-notification-error',
             //             message: `${errorMessage}`,
             //         };
             //         this.controls_.dispatchEvent(loadNotificationEvent);
 
             //         //Geo blocking event
-            //         const hplayerGeoBlockingErrorEvent = new Event(HPlayer.HEXA_PLAYER_GEO_BLOCKING_ERROR);
+            //         const hplayerGeoBlockingErrorEvent = new Event(HPlayer.H_PLAYER_GEO_BLOCKING_ERROR);
             //         hplayerGeoBlockingErrorEvent.code = this.loadSourceAsset_?.geoBlockingStatusCode;
             //         hplayerGeoBlockingErrorEvent.message = errorMessage;
             //         hplayerGeoBlockingErrorEvent.ipAddress = this.loadSourceAsset_?.msg
@@ -560,21 +653,25 @@ export default class HPlayer {
                 }
                 await this.player_.load(this.loadSourceAsset_?.source);
             } catch (e) {
-                if (e.code === 7000) {
-                    // skipping // Handling too many LOAD_INTERRUPTED #7000
-                    e.message = Object.entries(errors).find((o) => o[1] === 7000)[0];
-                } else {
-                    for (const [key, value] of Object.entries(errors)) {
-                        if (value === e.code) {
-                            e.message  = key
-                        }
-                    }
-                    const hplayerErrorEvent = new Event(HPlayer.HEXA_PLAYER_ERROR);
-                    hplayerErrorEvent.code = e.code;
-                    hplayerErrorEvent.message = e.message;
-                    this.controls_.dispatchEvent(hplayerErrorEvent);
-                    this.showErrorNotification(e.code + ": " + e.message)
+                if (!isCurrentLoad()) {
+                    return;
                 }
+                if (e?.code === 7000) {
+                    // Handling LOAD_INTERRUPTED #7000.
+                } else {
+                    const code = e?.code;
+                    const message = Object.entries(errors).find(([, value]) => value === code)?.[0]
+                        ?? e?.message ?? String(e);
+                    const hplayerErrorEvent = new Event(HPlayer.H_PLAYER_ERROR);
+                    hplayerErrorEvent.code = code;
+                    hplayerErrorEvent.message = message;
+                    this.controls_.dispatchEvent(hplayerErrorEvent);
+                    this.showErrorNotification(code === undefined ? message : `${code}: ${message}`)
+                }
+                return;
+            }
+            if (!isCurrentLoad()) {
+                return;
             }
             const assetLoadedEvent = new Event(HPlayer.ASSET_LOADED);
             assetLoadedEvent.asset = asset;
@@ -661,15 +758,13 @@ export default class HPlayer {
 
     onPlayerError_(error) {
         // Handle player error
-        console.error('Error code', error.code, 'object', error);
-        const hplayerErrorEvent = new Event(HPlayer.HEXA_PLAYER_ERROR);
-        hplayerErrorEvent.code = error.code;
-        for (const [key, value] of Object.entries(errors)) {
-            if (value === error.code) {
-                error.message  = key
-            }
-        }
-        hplayerErrorEvent.message = error.message;
+        const code = error?.code;
+        const message = Object.entries(errors).find(([, value]) => value === code)?.[0]
+            ?? error?.message ?? String(error);
+        console.error('Error code', code, 'object', error);
+        const hplayerErrorEvent = new Event(HPlayer.H_PLAYER_ERROR);
+        hplayerErrorEvent.code = code;
+        hplayerErrorEvent.message = message;
         hplayerErrorEvent.object = error;
         this.controls_.dispatchEvent(hplayerErrorEvent);
     }
@@ -681,8 +776,33 @@ export default class HPlayer {
 
     onExitPipDestroyPlayer_() {
         if (!this.player_.getMediaElement().isConnected) {
-            this.player_.destroy();
+            this.destroy().catch((error) => {
+                console.error('Unable to destroy the player after leaving picture-in-picture:', error);
+            });
         }
+    }
+
+    destroy() {
+        if (!this.destroyPromise_) {
+            this.destroyed_ = true;
+            clearTimeout(this.metadataTimer_);
+            document.removeEventListener(HPlayer.LOAD_METADATA, this.onLoadMetadata_);
+            if (this.onLoadAsset_) {
+                this.controls_.removeEventListener(HPlayer.LOAD_ASSET, this.onLoadAsset_);
+            }
+            if (this.onLeavePictureInPicture_) {
+                this.controls_.getLocalVideo().removeEventListener('leavepictureinpicture', this.onLeavePictureInPicture_);
+            }
+            if (this.collector_) {
+                this.collector_.destroy();
+                if (window.collector === this.collector_) {
+                    delete window.collector;
+                }
+            }
+            this.notificationService.release();
+            this.destroyPromise_ = this.ui_.destroy();
+        }
+        return this.destroyPromise_;
     }
 
     initFailed(errorEvent) {
@@ -820,7 +940,7 @@ export default class HPlayer {
     showErrorNotification(errorMessage) {
         this.notificationConfig_ = {
             title: 'ERROR',
-            style: 'hexa-notification-error',
+            style: 'h_player-notification-error',
             message: errorMessage,
             actions: ['close']
         }
@@ -963,4 +1083,3 @@ export default class HPlayer {
         })
     }
 }
-

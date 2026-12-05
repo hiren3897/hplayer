@@ -47,10 +47,11 @@ export class NotificationService {
         this.videoContainer_ = this.controls_.getVideoContainer();
 
         this.notifications_ = [];
+        this.notificationTimers_ = new Map();
 
         this.createNotificationsContainer()
 
-        this.controls_.addEventListener(NotificationService.LOAD_NOTIFICATION, (event) => {
+        this.onLoadNotification_ = (event) => {
             const notificationConfig = event.notificationConfig;
             const actions = notificationConfig.actions ?? null;
             const notification = new Notification(event.notificationConfig.title,
@@ -67,23 +68,26 @@ export class NotificationService {
             }
             this.notifications_.push(notification) // list of notification created
             this.notificationsContainer_.appendChild(notificationElement); // on append display remove display none
-            this.notificationLoaded(event.notificationConfig);
             // If seconds are configured
             if (event.notificationConfig?.seconds) {
-                setTimeout(() => {
+                const timer = setTimeout(() => {
                     this.destroy(notification.getNotificationId())
                 },event.notificationConfig?.seconds * 1000)
+                this.notificationTimers_.set(notification.getNotificationId(), timer);
             }
-        });
+            this.notificationLoaded(event.notificationConfig);
+        };
+        this.controls_.addEventListener(NotificationService.LOAD_NOTIFICATION, this.onLoadNotification_);
 
-        this.notificationsContainer_.addEventListener(NotificationService.CLOSE, (event) => {
+        this.onCloseNotification_ = (event) => {
             this.destroy(event.id)
-        })
+        };
+        this.notificationsContainer_.addEventListener(NotificationService.CLOSE, this.onCloseNotification_);
     }
 
     createNotificationsContainer() {
         this.notificationsContainer_ = createHTMLElement('div');
-        this.notificationsContainer_.classList.add('hexa-notifications-container');
+        this.notificationsContainer_.classList.add('h_player-notifications-container');
         this.videoContainer_.appendChild(this.notificationsContainer_);
     }
 
@@ -103,15 +107,29 @@ export class NotificationService {
     }
 
     destroy(notificationId) {
+        clearTimeout(this.notificationTimers_.get(notificationId));
+        this.notificationTimers_.delete(notificationId);
         for (const [index , value] of this.notifications_.entries()) {
             if (value.id_ === notificationId) {
                 this.notificationsContainer_.removeChild(value.container_)
                 this.notifications_.splice(index,1)
+                break;
             }
         }
     }
 
     getActiveNotifications() {
         return this.notifications_
+    }
+
+    release() {
+        this.controls_.removeEventListener(NotificationService.LOAD_NOTIFICATION, this.onLoadNotification_);
+        this.notificationsContainer_.removeEventListener(NotificationService.CLOSE, this.onCloseNotification_);
+        for (const timer of this.notificationTimers_.values()) {
+            clearTimeout(timer);
+        }
+        this.notificationTimers_.clear();
+        this.notifications_ = [];
+        this.notificationsContainer_.remove();
     }
 }

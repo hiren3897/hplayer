@@ -2,6 +2,8 @@
 * HPlayer styling
 */
 
+@use "sass:meta";
+
 @font-face {
   font-family: 'Material Icons';
   font-style: normal;
@@ -11,40 +13,37 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined');
 
-@import "autoPip";
+@include meta.load-css("autoPip");
 
 .shaka-video-container {
+  @include meta.load-css("backwardButton");
+  @include meta.load-css("bigLiveButton");
+  @include meta.load-css("chaptersLive");
+  @include meta.load-css("chaptersVOD");
+  @include meta.load-css("expressMode");
+  @include meta.load-css("forwardButton");
+  @include meta.load-css("manageAlerts");
+  @include meta.load-css("playlist");
+  @include meta.load-css("popupList");
+  @include meta.load-css("redirect");
+  @include meta.load-css("screenshot");
+  @include meta.load-css("shareButton");
+  @include meta.load-css("smallLiveButton");
+  @include meta.load-css("subtitles");
+  @include meta.load-css("switchChannels");
+  @include meta.load-css("taggedContentPlay");
+  @include meta.load-css("thumbnails");
+  @include meta.load-css("thumbnailStart");
+  @include meta.load-css("thumbnailTrackLive");
+  @include meta.load-css("imageOverlay");
+  @include meta.load-css("notification/notification");
+  @include meta.load-css("dvrModeButton");
+  @include meta.load-css("mobile");
+  @include meta.load-css("thumbnailTrackVod");
+  @include meta.load-css("customAudioLanguages");
+  @include meta.load-css("tags");
 
-  // TODO import in respective feature js file,
-  //  don't forget the .shaka-video-container{@import ...}
-  @import "backwardButton";
-  @import "bigLiveButton";
-  @import "chaptersLive";
-  @import "chaptersVOD";
-  @import "expressMode";
-  @import "forwardButton";
-  @import "manageAlerts";
-  @import "playlist";
-  @import "popupList";
-  @import "redirect";
-  @import "screenshot";
-  @import "shareButton";
-  @import "smallLiveButton";
-  @import "subtitles";
-  @import "switchChannels";
-  @import "taggedContentPlay";
-  @import "thumbnails";
-  @import "thumbnailStart";
-  @import "thumbnailTrackLive";
-  @import "imageOverlay";
-  @import "notification/notification";
-  @import "dvrModeButton";
-  @import "mobile";
-  @import "thumbnailTrackVod";
-  @import "customAudioLanguages";
-  @import "tags";
-
-  .hexa-player-symbols {
+  .h_player-player-symbols {
     font-family: 'Material Symbols Outlined';
     font-weight: normal;
     font-style: normal;
@@ -61,7 +60,7 @@
   }
 
 
-  .hexa-player-icons {
+  .h_player-player-icons {
     font-family: 'Material Icons';
     font-weight: normal;
     font-style: normal;
@@ -77,7 +76,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  .hexa-time-tooltip {
+  .h_player-time-tooltip {
     /* Override .material-icons-round text styling */
     font-family: Roboto-Regular, Roboto, sans-serif;
     line-height: calc(32px / 2);
@@ -107,50 +106,50 @@
     z-index: 999;
   }
 
-  .hexa-player-icons.md-18 {
+  .h_player-player-icons.md-18 {
     font-size: 18px;
   }
 
-  .hexa-player-icons.md-22 {
+  .h_player-player-icons.md-22 {
     font-size: 22px;
   }
 
-  .hexa-player-symbols.md-22 {
+  .h_player-player-symbols.md-22 {
     font-size: 22px;
   }
 
-  .hexa-player-icons.md-25 {
+  .h_player-player-icons.md-25 {
     font-size: 25px;
   }
 
-  .hexa-player-icons.md-30 {
+  .h_player-player-icons.md-30 {
     font-size: 30px;
   }
 
-  .hexa-player-icons.md-36 {
+  .h_player-player-icons.md-36 {
     font-size: 36px;
   }
 
-  .hexa-player-icons.md-48 {
+  .h_player-player-icons.md-48 {
     font-size: 48px;
   }
 
   /*
    * Full Screen ICON
    */
-  .hexa-fullscreen-icon {
+  .h_player-fullscreen-icon {
     transform: scale(1.5);
   }
 
-  .hexa-inactive {
+  .h_player-inactive {
     background-image: linear-gradient(to top left, #56565680, #3c3e3b73);
   }
 
-  .hexa-active {
+  .h_player-active {
     background-image: linear-gradient(to top left, rgba(182, 179, 179, 0.5), rgba(94, 99, 94, 0.45));
   }
 
-  .hexa-hidden {
+  .h_player-hidden {
     visibility: visible;
     opacity: 0;
   }
@@ -176,5 +175,3 @@
     display: block !important;
   }
 }
-
-

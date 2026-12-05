@@ -18,17 +18,17 @@ const ManageAlerts = class extends shaka.ui.Element {
 
     // wrap the div element outside the container
     this.wrapper = createHTMLElement('div');
-    this.wrapper.classList.add('hexa-notification-wrapper');
+    this.wrapper.classList.add('h_player-notification-wrapper');
 
     // Notification container
     this.notificationContainer = createHTMLElement('div');
     this.notificationContainer.classList.add('notification-container');
-    this.notificationContainer.classList.add('hexa-destroy');
+    this.notificationContainer.classList.add('h_player-destroy');
     this.wrapper.appendChild(this.notificationContainer);
 
     // label
     this.alertLabel = createHTMLElement('span');
-    this.alertLabel.classList.add('hexa-alert-label');
+    this.alertLabel.classList.add('h_player-alert-label');
     this.notificationContainer.append(this.alertLabel);
     this.parent.appendChild(this.wrapper);
 
@@ -72,20 +72,20 @@ const ManageAlerts = class extends shaka.ui.Element {
     data = JSON.parse(data);
     const notificationConfig = {
       title: 'New Video Alert',
-      style: 'hexa-notification-info',
+      style: 'h_player-notification-info',
       message: data.message,
       actions: ['close'],
       seconds: 10
     };
     this.showManageAlertNotification(notificationConfig);
     /* this.alertLabel.textContent = data.message;
-    this.notificationContainer.classList.add('hexa-display');
-    this.notificationContainer.classList.remove('hexa-destroy'); */
+    this.notificationContainer.classList.add('h_player-display');
+    this.notificationContainer.classList.remove('h_player-destroy'); */
   }
 
   destroyNotification() {
-    this.notificationContainer.classList.add('hexa-destroy');
-    this.notificationContainer.classList.remove('hexa-display');
+    this.notificationContainer.classList.add('h_player-destroy');
+    this.notificationContainer.classList.remove('h_player-display');
   }
 
   /**

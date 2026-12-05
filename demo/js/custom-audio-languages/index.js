@@ -1,6 +1,10 @@
 
 const getMp4Urls = async() => {
-  const responsePhp = await fetch('https://demoplayer.hexaglobe.net/demo/hexa-player-demo/custom-multilang-demo/get-ovp-url.php');
+  // Configure a service with the expected files_by_lang response before using this demo.
+  const responsePhp = await fetch('https://example.invalid/custom-audio-languages');
+  if (!responsePhp.ok) {
+    throw new Error(`Unable to load custom audio demo data: ${responsePhp.status}`);
+  }
   const data = await responsePhp.json();
   const files = [];
   for (const lang of Object.entries(data.files_by_lang)) {
@@ -26,4 +30,4 @@ getMp4Urls().then(data => {
       }
     ]
   };
-});
+}).catch(error => console.error('Configure the custom audio demo endpoint:', error));

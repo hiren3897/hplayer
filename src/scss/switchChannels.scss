@@ -86,32 +86,32 @@
   background-position: center;
 }
 
-.hexa-dropdown_menu-1 .right-1 {
+.h_player-dropdown_menu-1 .right-1 {
   transform-origin: top center;
   animation: rightOut 300ms 60ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .right-2 {
+.h_player-dropdown_menu-1 .right-2 {
   transform-origin: top center;
   animation: rightOut 300ms 120ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .right-3 {
+.h_player-dropdown_menu-1 .right-3 {
   transform-origin: top center;
   animation: rightOut 300ms 180ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .right-4 {
+.h_player-dropdown_menu-1 .right-4 {
   transform-origin: top center;
   animation: rightOut 300ms 240ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .right-5 {
+.h_player-dropdown_menu-1 .right-5 {
   transform-origin: top center;
   animation: rightOut 300ms 300ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .right-6 {
+.h_player-dropdown_menu-1 .right-6 {
   transform-origin: top center;
   animation: rightOut 300ms 360ms ease-in-out forwards;
 }
@@ -189,32 +189,32 @@
   background-position: center;
 }
 
-.hexa-dropdown_menu-1 .bottom-1 {
+.h_player-dropdown_menu-1 .bottom-1 {
   transform-origin: top center;
   animation: bottomOut 300ms 60ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .bottom-2 {
+.h_player-dropdown_menu-1 .bottom-2 {
   transform-origin: top center;
   animation: bottomOut 300ms 120ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .bottom-3 {
+.h_player-dropdown_menu-1 .bottom-3 {
   transform-origin: top center;
   animation: bottomOut 300ms 180ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .bottom-4 {
+.h_player-dropdown_menu-1 .bottom-4 {
   transform-origin: top center;
   animation: bottomOut 300ms 240ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .bottom-5 {
+.h_player-dropdown_menu-1 .bottom-5 {
   transform-origin: top center;
   animation: bottomOut 300ms 300ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .bottom-6 {
+.h_player-dropdown_menu-1 .bottom-6 {
   transform-origin: top center;
   animation: bottomOut 300ms 360ms ease-in-out forwards;
 }
@@ -292,32 +292,32 @@
   background-position: center;
 }
 
-.hexa-dropdown_menu-1 .top-1 {
+.h_player-dropdown_menu-1 .top-1 {
   transform-origin: top center;
   animation: topOut 300ms 60ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .top-2 {
+.h_player-dropdown_menu-1 .top-2 {
   transform-origin: top center;
   animation: topOut 300ms 120ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .top-3 {
+.h_player-dropdown_menu-1 .top-3 {
   transform-origin: top center;
   animation: topOut 300ms 180ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .top-4 {
+.h_player-dropdown_menu-1 .top-4 {
   transform-origin: top center;
   animation: topOut 300ms 240ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .top-5 {
+.h_player-dropdown_menu-1 .top-5 {
   transform-origin: top center;
   animation: topOut 300ms 300ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .top-6 {
+.h_player-dropdown_menu-1 .top-6 {
   transform-origin: top center;
   animation: topOut 300ms 360ms ease-in-out forwards;
 }
@@ -397,32 +397,32 @@
   background-position: center;
 }
 
-.hexa-dropdown_menu-1 .left-1 {
+.h_player-dropdown_menu-1 .left-1 {
   transform-origin: top center;
   animation: leftOut 300ms 60ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .left-2 {
+.h_player-dropdown_menu-1 .left-2 {
   transform-origin: top center;
   animation: leftOut 300ms 120ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .left-3 {
+.h_player-dropdown_menu-1 .left-3 {
   transform-origin: top center;
   animation: leftOut 300ms 180ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .left-4 {
+.h_player-dropdown_menu-1 .left-4 {
   transform-origin: top center;
   animation: leftOut 300ms 240ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .left-5 {
+.h_player-dropdown_menu-1 .left-5 {
   transform-origin: top center;
   animation: leftOut 300ms 300ms ease-in-out forwards;
 }
 
-.hexa-dropdown_menu-1 .left-6 {
+.h_player-dropdown_menu-1 .left-6 {
   transform-origin: top center;
   animation: leftOut 300ms 360ms ease-in-out forwards;
 }
@@ -476,19 +476,19 @@
   border-radius: 50%;
 }
 
-.hexa-channel-active-highlight {
+.h_player-channel-active-highlight {
   background: rgba(45, 44, 44, 0.81);
 }
 
 // New Dropdown menu UI
-.hexa-dropdown-layout-container {
+.h_player-dropdown-layout-container {
   position: absolute;
   display: inline-block;
   top: 60px;
   left: 0;
 }
 
-.hexa-dropdown-layout-container .hexa-dropdown-content {
+.h_player-dropdown-layout-container .h_player-dropdown-content {
   display: none;
   position: absolute;
   background-color: #3f3e3ebd;
@@ -498,17 +498,17 @@
   z-index: 1;
 }
 
-.hexa-dropdown-content .hexa-dropdown-items {
+.h_player-dropdown-content .h_player-dropdown-items {
   color: white;
   padding: 12px;
   text-decoration: none;
   display: block;
 }
-.hexa-dropdown-layout-container .hexa-dropdown-items:hover {background-color: rgba(0, 0, 0, 0.3);}
+.h_player-dropdown-layout-container .h_player-dropdown-items:hover {background-color: rgba(0, 0, 0, 0.3);}
 
-.hexa-show-dropdown-content {display: block !important;}
+.h_player-show-dropdown-content {display: block !important;}
 
-.hexa-dropdown-layout-button {
+.h_player-dropdown-layout-button {
   background-color: #3498DB;
   color: white;
   padding: 9px 47px;
@@ -518,6 +518,6 @@
   cursor: pointer;
 }
 
-.hexa-dropdown-layout-button:hover, .hexa-dropdown-layout-button:focus {
+.h_player-dropdown-layout-button:hover, .h_player-dropdown-layout-button:focus {
   background-color: #2980B9;
 }

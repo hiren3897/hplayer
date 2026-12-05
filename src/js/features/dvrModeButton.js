@@ -78,10 +78,10 @@ const DvrModeButton = class extends shaka.ui.Element {
 
   createDvrModeButton() {
     this.dvrModeButton_ = createButton();
-    this.dvrModeButton_.classList.add('hexa-dvr-mode-button');
+    this.dvrModeButton_.classList.add('h_player-dvr-mode-button');
     this.dvrModeButton_.classList.add('shaka-tooltip');
     const dvrModeButtonIcon = createHTMLElement('span')
-    dvrModeButtonIcon.classList.add('hexa-player-icons')
+    dvrModeButtonIcon.classList.add('h_player-player-icons')
     dvrModeButtonIcon.classList.add('md-25')
     dvrModeButtonIcon.textContent = 'fiber_dvr'
     this.dvrModeButton_.appendChild(dvrModeButtonIcon)

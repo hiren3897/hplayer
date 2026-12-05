@@ -33,7 +33,7 @@ const SwitchChannel = class extends shaka.ui.Element {
 
     // span element a child element of {this.channelIcon_}
     const spanIcon_ = createHTMLElement('span');
-    spanIcon_.classList.add('hexa-player-icons');
+    spanIcon_.classList.add('h_player-player-icons');
     spanIcon_.classList.add('md-30');
     spanIcon_.textContent = 'switch_video';
     this.channelIcon_.appendChild(spanIcon_);
@@ -42,7 +42,7 @@ const SwitchChannel = class extends shaka.ui.Element {
     // List of channels container that appears on hover.
     this.channelList_ = createHTMLElement('div');
     this.channelList_.classList.add('channel-dropdown_menu-to-right');
-    this.channelList_.classList.add('hexa-dropdown_menu-1');
+    this.channelList_.classList.add('h_player-dropdown_menu-1');
     this.switchChannelContainer_.appendChild(this.channelList_);
     this.parent.appendChild(this.switchChannelContainer_);
 
@@ -72,19 +72,19 @@ const SwitchChannel = class extends shaka.ui.Element {
           asset.availableFormats = asset.availableFormats.split(',');
         }
         if (this.switchChannelConfig_.ui === 'circle') {
-          document.querySelectorAll('.hexa-dropdown_menu-1 > *')?.forEach(e => e.classList.remove('switch-channel-active-circle'));
+          document.querySelectorAll('.h_player-dropdown_menu-1 > *')?.forEach(e => e.classList.remove('switch-channel-active-circle'));
           e?.target.classList.add('switch-channel-active-circle');
         } else {
-          document.querySelectorAll('.hexa-dropdown-items')?.forEach(e => e.classList.remove('hexa-channel-active-highlight'));
-          e?.target.classList.add('hexa-channel-active-highlight');
+          document.querySelectorAll('.h_player-dropdown-items')?.forEach(e => e.classList.remove('h_player-channel-active-highlight'));
+          e?.target.classList.add('h_player-channel-active-highlight');
         }
-        this.channelList_.classList.remove('hexa-show-dropdown-content');
+        this.channelList_.classList.remove('h_player-show-dropdown-content');
         this.loadSource(asset);
       });
     }
 
     this.eventManager.listen(this.channelIcon_, 'click', () => {
-      this.channelList_.classList.toggle('hexa-show-dropdown-content');
+      this.channelList_.classList.toggle('h_player-show-dropdown-content');
     });
   }
 
@@ -119,16 +119,16 @@ const SwitchChannel = class extends shaka.ui.Element {
     this.channelIcon_.removeAttribute('class');
     this.channelList_.removeAttribute('class');
 
-    this.switchChannelContainer_.classList.add('hexa-dropdown-layout-container');
-    this.channelIcon_.classList.add('hexa-dropdown-layout-button');
+    this.switchChannelContainer_.classList.add('h_player-dropdown-layout-container');
+    this.channelIcon_.classList.add('h_player-dropdown-layout-button');
     this.channelIcon_.textContent = 'Channels';
 
-    this.channelList_.classList.add('hexa-dropdown-content');
-    this.channelList_.id = 'hexa-dropdown-content';
+    this.channelList_.classList.add('h_player-dropdown-content');
+    this.channelList_.id = 'h_player-dropdown-content';
 
     for (const [i, data] of channels.entries()) {
       const html = `
-            <div class="hexa-dropdown-items" 
+            <div class="h_player-dropdown-items"
             data-channel-id=${data.name ?? undefined}
             data-source=${data.source ?? undefined}
             data-livePlugin=${data.livePlugin ?? undefined} 

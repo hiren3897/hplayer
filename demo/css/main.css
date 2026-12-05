@@ -9,6 +9,6 @@ body {
 /**
  * CUSTOM NOTIFICATION
  */
-.shaka-video-container .hexa-notifications-container .hexa-notification-custom {
+.shaka-video-container .h_player-notifications-container .h_player-notification-custom {
     border-left-color: #fa0cd2;
 }

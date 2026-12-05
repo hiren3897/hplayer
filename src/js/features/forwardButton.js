@@ -47,7 +47,7 @@ const ForwardButton = class extends shaka.ui.Element {
     this.forwardButton_.classList.add('shaka-tooltip');
     // forward button icon
     this.forwardIcon_ = document.createElement('span');
-    this.forwardIcon_.classList.add('hexa-player-icons');
+    this.forwardIcon_.classList.add('h_player-player-icons');
     this.forwardIcon_.classList.add('md-25');
     this.forwardIcon_.style.transform = 'scaleX(-1)';
     this.forwardIcon_.textContent = 'replay';

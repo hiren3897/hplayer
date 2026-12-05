@@ -1,4 +1,4 @@
-.hexa-tags-container {
+.h_player-tags-container {
   position:absolute;
   top:0;
   left:0;
@@ -7,13 +7,13 @@
   margin:0;
   padding:0;
 
-  .hexa-tag-marker {
+  .h_player-tag-marker {
     width: 2px;
     transform: translateX(-50%);
     height: 23px !important;
   }
 
-  .hexa-tag-marker::before {
+  .h_player-tag-marker::before {
     content: '';
     position: absolute;
     top: 15px;
@@ -22,7 +22,7 @@
     border-left:  var(--before-border-left); /* Replace #f00 with your desired flag color */
   }
 
-  .hexa-tag-marker::after {
+  .h_player-tag-marker::after {
     transform: var(--after-translate-x);
     left: 0;
     z-index: 99999999;

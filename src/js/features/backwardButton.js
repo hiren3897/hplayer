@@ -41,7 +41,7 @@ const BackwardButton = class extends shaka.ui.Element {
     this.backwardButton_.classList.add('shaka-tooltip');
 
     const backwardIcon = document.createElement('span');
-    backwardIcon.classList.add('hexa-player-icons');
+    backwardIcon.classList.add('h_player-player-icons');
     backwardIcon.classList.add('md-25');
     // backwardIcon.style.transform = 'scale(1.1)';
     backwardIcon.textContent = 'replay';

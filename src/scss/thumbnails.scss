@@ -1,6 +1,16 @@
+.thumbnail-capture-container {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .thumbnails-container {
   display: none;
   position: absolute;
+  z-index: 2;
+  pointer-events: none;
   padding-bottom: 2.5%;
   bottom: 53px;
   left: 0;
