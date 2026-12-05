@@ -308,6 +308,67 @@ test('popup lists render text safely and refresh only the owning player', async(
   expect(result.invalidError).toContain('array of objects');
 });
 
+test('popup lists are keyboard accessible and fit small embedded players', async({ page }) => {
+  await page.evaluate(async() => {
+    window.testPlayers = [];
+    for (const [index, width, height] of [[0, 240, 135], [1, 320, 180]]) {
+      const host = document.createElement('div');
+      host.id = `popup-player-${index}`;
+      host.style.cssText = `width:${width}px;height:${height}px`;
+      const video = document.createElement('video');
+      host.appendChild(video);
+      document.body.appendChild(host);
+      const list = Array.from({ length: 10 }, (_, i) => ({ title: `Entry ${i}`, description: '', avatar_url: '' }));
+      const player = new HPlayer(video, host, {
+        basic: { source: '/video.mp4' },
+        advanced_features: [{ name: 'popup_list', visible: true, data: { popup_title: 'List', popup_desc: '', list } }]
+      });
+      window.testPlayers.push(player);
+      await player.init_();
+    }
+  });
+  try {
+    for (const index of [0, 1]) {
+      const host = page.locator(`#popup-player-${index}`);
+      const toggle = host.locator('.player-popup-list-button');
+      const panel = host.locator('.popup-list-container');
+      const close = panel.getByRole('button', { name: 'Close popup list' });
+      await expect(panel).toBeHidden();
+      await expect(panel.getByRole('button')).toHaveCount(0);
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      await expect(panel).toBeVisible();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(close).toBeFocused();
+      const geometry = await panel.evaluate((element) => {
+        const panel = element.getBoundingClientRect();
+        const host = element.closest('.shaka-video-container').getBoundingClientRect();
+        const close = element.querySelector('.popup-list--close-button').getBoundingClientRect();
+        return { left: panel.left - host.left, right: host.right - panel.right,
+          top: panel.top - host.top, bottom: host.bottom - panel.bottom,
+          closeWidth: close.width, closeHeight: close.height,
+          scrollHeight: element.scrollHeight, clientHeight: element.clientHeight };
+      });
+      expect(Math.min(geometry.left, geometry.right, geometry.top, geometry.bottom)).toBeGreaterThanOrEqual(0);
+      expect(geometry.closeWidth).toBeGreaterThanOrEqual(44);
+      expect(geometry.closeHeight).toBeGreaterThanOrEqual(44);
+      expect(geometry.scrollHeight).toBeGreaterThan(geometry.clientHeight);
+      await page.keyboard.press('Escape');
+      await expect(panel).toBeHidden();
+      await expect(toggle).toBeFocused();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator(`#popup-player-${1 - index} .popup-list-container`)).toBeHidden();
+      await toggle.click();
+      await expect(panel).toBeVisible();
+      await close.click();
+      await expect(panel).toBeHidden();
+      await expect(toggle).toBeFocused();
+    }
+  } finally {
+    await page.evaluate(async() => { for (const player of window.testPlayers) await player.destroy(); });
+  }
+});
+
 test('playlist can be opened and a video selected with the keyboard', async({ page }) => {
   await page.evaluate(async() => {
     const host = document.createElement('div');
