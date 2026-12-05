@@ -340,6 +340,14 @@ export function checkAdvanceFeatureConfig(feature, chapterVodFeatureConfig = nul
       return checkAutoDisconnectConfig(feature);
     case 'tags':
       return checkTagsConfig(feature);
+    case 'thumbnails': {
+      const delay = feature.data?.[0]?.debounce_delay;
+      if (!Array.isArray(feature.data) || !Number.isFinite(delay) || delay < 0) {
+        console.error('Thumbnail capture requires a non-negative debounce_delay in its data array.');
+        return false;
+      }
+      return true;
+    }
       // features without properties
     case 'snapshot':
     case 'big_live_button':

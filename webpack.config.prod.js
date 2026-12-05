@@ -50,7 +50,7 @@ module.exports = merge(commonConfig, {
         ]
       },
       {
-        test: /\.scss$/,
+        test: /\.s[ac]ss$/i,
         use: [
           MiniCssExtractPlugin.loader,
           'css-loader',
@@ -72,7 +72,7 @@ module.exports = merge(commonConfig, {
           condition: /^\**!|@preserve|@license|@cc_on/i,
           banner: (licenseFile) => {
             return `
-HexaPlayer 
+HPlayer
   Version: ${version}  
   commitHash: ${gitRevisionPlugin.commithash()}
   License information can be found in ${licenseFile}

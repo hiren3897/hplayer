@@ -54,7 +54,7 @@ const TimeTooltip = class extends shaka.ui.Element {
 
   addToolTipContainer() {
     this.tooltipContainer = createHTMLElement('span');
-    this.tooltipContainer.classList.add('hexa-time-tooltip');
+    this.tooltipContainer.classList.add('h_player-time-tooltip');
     this.tooltipContainer.style.display = 'none';
     this.shakaRangeContainer_.appendChild(this.tooltipContainer);
   }

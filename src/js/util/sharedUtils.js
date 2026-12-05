@@ -31,8 +31,8 @@ export const configureHlsFairplayCertificate = async(player, certificateUri) => 
     advanced: {
       'com.apple.fps.1_0': {
         serverCertificate: fairplayCertUint8,
-        videoRobustness: 'SW_SECURE_CRYPTO',
-        audioRobustness: 'SW_SECURE_CRYPTO'
+        videoRobustness: ['SW_SECURE_CRYPTO'],
+        audioRobustness: ['SW_SECURE_CRYPTO']
       }
     }
   };

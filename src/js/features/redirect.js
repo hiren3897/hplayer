@@ -2,11 +2,8 @@ import shaka from 'shaka-player/dist/shaka-player.ui';
 import {
   createHTMLElement,
   createPlayAndStopButtons,
-  getNextVideoPopupDialogTemplate
+  createNextVideoPopupDialog
 } from '../util/domUtils';
-
-// global variables used for countdown settings
-let stopTimer, backUpSeconds, seconds;
 
 /**
  * Redirect feature. it redirects to another video on another page url.
@@ -87,24 +84,28 @@ const Redirect = class extends shaka.ui.Element {
 
     // variable to stop if redirect is stopped by the user
     this.stopRedirect = null;
-    this.redirectTimerSecondsElement = document.querySelector('#hexa-redirect-seconds')
-    this.redirectTimerClockElement = document.querySelector('#hexa-redirect-clock');
+    this.redirectTimerSecondsElement = this.redirectContainer_.querySelector('#h_player-redirect-seconds')
+    this.redirectTimerClockElement = this.redirectContainer_.querySelector('#h_player-redirect-clock');
 
     // getting auto seconds for countdown
-    seconds = backUpSeconds = this.redirectConfig_?.auto_second;
+    this.seconds = this.backUpSeconds = this.redirectConfig_?.auto_second;
+    this.stopTimer = null;
 
     // play button
-    this.playButton_ = document.querySelector('.shaka-small-play-button');
+    this.playButton_ = this.controls.getControlsContainer().querySelector('.shaka-small-play-button');
+
+    this.eventManager.listen(this.player, 'unloading', () => this.closeRedirectContainer_());
 
     // listening the click event on share button to open and close the dialog
     this.eventManager.listen(this.video, 'ended', () => {
       const url = this.redirectConfig_?.url;
       if (this.redirectConfig_.auto_second > 0) {
-        if (stopTimer) {
-          clearInterval(stopTimer);
-          stopTimer = null;
-          seconds = backUpSeconds;
+        if (this.stopTimer) {
+          clearInterval(this.stopTimer);
+          this.stopTimer = null;
+          this.seconds = this.backUpSeconds;
         }
+        clearTimeout(this.stopRedirect);
         this.countDown();
         this.openRedirectContainer();
         this.redirectContainer_.style.pointerEvents = 'all';
@@ -125,17 +126,15 @@ const Redirect = class extends shaka.ui.Element {
     });
 
     this.eventManager.listen(this.redirectStopButton, 'click', () => {
-      this.stopRedirectVideo(this.stopRedirect, stopTimer);
+      this.stopRedirectVideo();
     });
 
     this.eventManager.listen(this.redirectPlayButton, 'click', () => {
       clearTimeout(this.stopRedirect);
-      this.resetCountdownTimerAndUI(seconds, stopTimer, backUpSeconds);
+      this.resetCountdownTimerAndUI();
       const url = this.redirectConfig_?.url;
       this.redirectToNextVideo(url);
-      this.redirectContainer_.classList.add('hexa-hidden');
-      this.redirectContainer_.style.pointerEvents = 'none';
-      this.controls.getControlsContainer().style.pointerEvents = 'all'
+      this.closeRedirectContainer_();
     });
 
     if (this.playButton_) {
@@ -143,13 +142,8 @@ const Redirect = class extends shaka.ui.Element {
       this.eventManager.listen(this.playButton_, 'click', () => {
         const ariaLabel = this.playButton_.getAttribute('aria-label')
         if (ariaLabel && ariaLabel === 'Replay') {
-          this.stopRedirectVideo(this.stopRedirect, stopTimer)
-          this.controls.getControlsContainer().style.pointerEvents = 'all'
-          if (!this.redirectContainer_.classList.contains('hexa-hidden')) {
-            this.redirectContainer_.classList.add('hexa-hidden')
-            this.redirectContainer_.style.pointerEvents = 'none';
-          }
-          this.resetCountdownTimerAndUI(seconds, stopTimer, backUpSeconds)
+          this.stopRedirectVideo()
+          this.closeRedirectContainer_();
           this.video.currentTime = 0;
           this.video.play()
         }
@@ -160,7 +154,8 @@ const Redirect = class extends shaka.ui.Element {
   createRedirectContainer() {
     this.redirectContainer_ = createHTMLElement('div');
     this.redirectContainer_.classList.add('redirect-container');
-    this.redirectContainer_.classList.add('hexa-hidden');
+    this.redirectContainer_.classList.add('h_player-hidden');
+    this.redirectContainer_.hidden = true;
     this.parent.appendChild(this.redirectContainer_);
   }
 
@@ -176,9 +171,22 @@ const Redirect = class extends shaka.ui.Element {
      * Open Redirect container
      */
   openRedirectContainer() {
-    this.redirectContainer_.classList.remove('hexa-hidden');
+    this.redirectContainer_.hidden = false;
+    this.redirectContainer_.classList.remove('h_player-hidden');
     this.redirectTimerClockElement.style.display = 'block';
     this.controls.getControlsContainer().style.pointerEvents = 'none'
+  }
+
+  closeRedirectContainer_() {
+    this.clearTimers_();
+    this.resetCountdownTimerAndUI();
+    if (this.redirectContainer_.contains(document.activeElement)) {
+      this.playButton_?.focus();
+    }
+    this.redirectContainer_.classList.add('h_player-hidden');
+    this.redirectContainer_.hidden = true;
+    this.redirectContainer_.style.pointerEvents = 'none';
+    this.controls.getControlsContainer().style.pointerEvents = 'all';
   }
 
   /**
@@ -186,22 +194,21 @@ const Redirect = class extends shaka.ui.Element {
      */
   renderRedirectContainer() {
     const data = this.redirectConfig_;
-    const html = getNextVideoPopupDialogTemplate(data)
-    this.redirectContainer_.insertAdjacentHTML('afterbegin', html);
+    this.redirectContainer_.appendChild(createNextVideoPopupDialog(data));
   }
 
   /**
      * Countdown timer
      */
   countDown() {
-    const that = this
-    stopTimer = setInterval(function() {
-      seconds--;
-      that.redirectTimerSecondsElement.textContent = seconds;
-      if (seconds <= 0) {
-        clearInterval(stopTimer);
-        seconds = backUpSeconds;
-        that.redirectTimerSecondsElement.textContent = seconds;
+    this.stopTimer = setInterval(() => {
+      this.seconds--;
+      this.redirectTimerSecondsElement.textContent = this.seconds;
+      if (this.seconds <= 0) {
+        clearInterval(this.stopTimer);
+        this.stopTimer = null;
+        this.seconds = this.backUpSeconds;
+        this.redirectTimerSecondsElement.textContent = this.seconds;
       }
     }, 1000);
   }
@@ -216,30 +223,39 @@ const Redirect = class extends shaka.ui.Element {
 
   /**
    * Stop the redirect video on user cancellation
-   * @param stopRedirect
-   * @param stopTimer
    */
-  stopRedirectVideo(stopRedirect, stopTimer) {
-    clearTimeout(stopRedirect);
-    this.resetCountdownTimerAndUI(seconds, stopTimer, backUpSeconds);
+  stopRedirectVideo() {
+    clearTimeout(this.stopRedirect);
+    this.stopRedirect = null;
+    this.resetCountdownTimerAndUI();
     this.hideTimerContainer();
   }
 
   /**
      * Reset the countdown if it has been interrupted or ended.
-     * @param seconds
-     * @param stopTimer
-     * @param resetSeconds
      */
-  resetCountdownTimerAndUI(seconds, stopTimer, resetSeconds) {
-    seconds = resetSeconds;
-    this.redirectTimerSecondsElement.innerHTML = String(seconds);
-    clearInterval(stopTimer);
-    stopTimer = null;
+  resetCountdownTimerAndUI() {
+    this.seconds = this.backUpSeconds;
+    this.redirectTimerSecondsElement.textContent = String(this.seconds);
+    clearInterval(this.stopTimer);
+    this.stopTimer = null;
   }
 
   hideTimerContainer() {
     this.redirectTimerClockElement.style.display = 'none';
+  }
+
+  release() {
+    this.clearTimers_();
+    this.controls.getControlsContainer().style.pointerEvents = 'all';
+    super.release();
+  }
+
+  clearTimers_() {
+    clearTimeout(this.stopRedirect);
+    clearInterval(this.stopTimer);
+    this.stopRedirect = null;
+    this.stopTimer = null;
   }
 };
 

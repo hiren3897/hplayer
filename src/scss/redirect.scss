@@ -5,7 +5,11 @@
   pointer-events: none;
 }
 
-.redirect-video-card #hexa-redirect-clock {
+.redirect-container[hidden] {
+  display: none;
+}
+
+.redirect-video-card #h_player-redirect-clock {
   width: 50px;
   height: 50px;
   border-radius: 50%;
@@ -83,14 +87,14 @@
   font-weight: bold;
 }
 
-.redirect-video-card #hexa-redirect-seconds {
+.redirect-video-card #h_player-redirect-seconds {
   display: block;
   text-align: center;
   margin-top: 18px;
   font-size: 17px;
 }
 
-.redirect-video-card .hexa-redirect-message {
+.redirect-video-card .h_player-redirect-message {
   margin: auto;
   position: absolute;
   left: 0;
@@ -101,7 +105,7 @@
   font-weight: bold;
 }
 
-.redirect-video-card #hexa-redirect-clock .pie {
+.redirect-video-card #h_player-redirect-clock .pie {
   width: 50%;
   height: 100%;
   transform-origin: 100% 50%;
@@ -114,16 +118,16 @@
   bottom: -4px;
 }
 
-.redirect-video-card #hexa-redirect-clock .spinner {
+.redirect-video-card #h_player-redirect-clock .spinner {
   border-radius: 100% 0 0 100% / 50% 0 0 50%;
   z-index: 0;
   border-right: none;
   -webkit-animation: rota 3s linear infinite;
 }
 
-#hexa-redirect-clock:hover .spinner,
-#hexa-redirect-clock:hover .filler,
-#hexa-redirect-clock:hover .mask {
+#h_player-redirect-clock:hover .spinner,
+#h_player-redirect-clock:hover .filler,
+#h_player-redirect-clock:hover .mask {
   animation-play-state: running;
 }
 

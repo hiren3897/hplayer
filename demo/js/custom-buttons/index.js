@@ -22,7 +22,7 @@ const options = {
           onEventTypeHandler: () => {
             const notificationConfig = {
               title: 'Success',
-              style: 'hexa-notification-success',
+              style: 'h_player-notification-success',
               message: 'Hello! From custom button',
               actions: ['close'],
               seconds: 5
@@ -41,7 +41,7 @@ const options = {
           onEventTypeHandler: () => {
             const notificationConfig = {
               title: 'Success',
-              style: 'hexa-notification-success',
+              style: 'h_player-notification-success',
               message: 'Hello! From custom button 2',
               actions: ['close'],
               seconds: 5

@@ -56,9 +56,9 @@ const AutoPictureInPicture = class extends shaka.ui.Element {
    */
   autoPictureInPicture(scrollPosition, clientThreshold) {
     if (scrollPosition > clientThreshold) {
-      this.videoContainer_.classList.add('hexa-fixed-piped-video');
+      this.videoContainer_.classList.add('h_player-fixed-piped-video');
     } else {
-      this.videoContainer_.classList.remove('hexa-fixed-piped-video');
+      this.videoContainer_.classList.remove('h_player-fixed-piped-video');
     }
   }
 

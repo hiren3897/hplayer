@@ -188,7 +188,7 @@ export const getDrmServerNameForPayload = () => {
  */
 export const applyFairplayEZDRMSettings = (player) => {
   shaka.polyfill.PatchedMediaKeysApple.install();
-  const FairPlayUtils = shaka.util.FairPlayUtils;
+  const FairPlayUtils = shaka.drm.FairPlay;
   player.getNetworkingEngine()
     .registerRequestFilter(FairPlayUtils.ezdrmFairPlayRequest);
   player.getNetworkingEngine()
@@ -201,7 +201,6 @@ export const applyFairplayEZDRMSettings = (player) => {
       return;
     }
     const uri = request.uris[0];
-    const FairPlayUtils = shaka.util.FairPlayUtils;
     const contentId = FairPlayUtils.defaultGetContentId(request.initData);
     const newUri = uri.replace('^assetId^', contentId);
     request.uris = [newUri];

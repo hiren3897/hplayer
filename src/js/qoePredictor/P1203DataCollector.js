@@ -71,9 +71,7 @@ export class P1203DataCollector {
     }
 
     // Initialize Audio track (requires a separate call to get the active audio track)
-    const activeAudioTracks = this.player_.getAudioLanguagesAndRoles().flatMap(lang =>
-      this.player_.getAudioTracks(lang.language, lang.role)
-    ).filter(t => t.active);
+    const activeAudioTracks = this.player_.getAudioTracks().filter(t => t.active);
 
     if (activeAudioTracks.length > 0) {
       this.lastTrackInfo_.audio = activeAudioTracks[0];
@@ -99,9 +97,7 @@ export class P1203DataCollector {
     // 2. Check Audio Track Change (simplified: Shaka only changes audio bitrate if ABR is on, or manual switch)
     // Note: The audio track change is often tied to the video variant if it's muxed, but Shaka separates the concepts.
     // We'll rely on the 'adaptation' or 'variantchanged' event and check the current active audio track.
-    const currentAudioTracks = this.player_.getAudioLanguagesAndRoles().flatMap(lang =>
-      this.player_.getAudioTracks(lang.language, lang.role)
-    ).filter(t => t.active);
+    const currentAudioTracks = this.player_.getAudioTracks().filter(t => t.active);
     const currentAudioTrack = currentAudioTracks.length > 0 ? currentAudioTracks[0] : null;
 
     if (currentAudioTrack && this.lastTrackInfo_.audio && currentAudioTrack.id !== this.lastTrackInfo_.audio.id) {

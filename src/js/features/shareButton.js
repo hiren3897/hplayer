@@ -30,7 +30,7 @@ const ShareButton = class extends shaka.ui.Element {
 
     // Share Icon
     this.shareIcon_ = document.createElement('span');
-    this.shareIcon_.classList.add('hexa-player-icons');
+    this.shareIcon_.classList.add('h_player-player-icons');
     this.shareIcon_.classList.add('md-22');
     this.shareIcon_.textContent = 'share';
     this.shareButton_.appendChild(this.shareIcon_);
@@ -39,7 +39,7 @@ const ShareButton = class extends shaka.ui.Element {
     // Share Container that will hold all the social media buttons.
     this.shareContainer_ = document.createElement('div');
     this.shareContainer_.classList.add('share-container');
-    this.shareContainer_.classList.add('hexa-hidden');
+    this.shareContainer_.classList.add('h_player-hidden');
     this.shareButton_.appendChild(this.shareContainer_);
 
     // Media container
@@ -63,8 +63,8 @@ const ShareButton = class extends shaka.ui.Element {
    * Open Share container
    */
   openShareContainer() {
-    this.shareContainer_.classList.toggle('hexa-hidden');
-    if (this.shareContainer_.classList.contains('hexa-hidden')) {
+    this.shareContainer_.classList.toggle('h_player-hidden');
+    if (this.shareContainer_.classList.contains('h_player-hidden')) {
       this.shareContainer_.style.pointerEvents = 'none';
     } else {
       this.shareContainer_.style.pointerEvents = 'all';
@@ -150,7 +150,7 @@ const ShareButton = class extends shaka.ui.Element {
           html = `
             <div class="likely__widget">
                 <a class="likely__button" style="color:black" href=${window.location.href}>
-                    <span class="hexa-player-icons">
+                    <span class="h_player-player-icons">
                         send
                     </span>
                 </a>

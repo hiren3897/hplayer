@@ -1,48 +1,133 @@
-# HPLAYER
+# HPlayer by Parenox
 
-## Project Setup
+HPlayer is a browser video player built on Shaka Player.
 
-- ### Clone Project
+## Migration note
+
+This development version introduces breaking changes to the previous player
+branding. Update custom CSS selectors, element IDs, notification styles,
+configuration keys, and event names to use the `h_player` prefix. For example,
+the platform configuration is now `h_player_configurations` and the playback
+error event is `h_player_player_error`. The corresponding static event
+constant is `HPlayer.H_PLAYER_ERROR`.
+
+The former deployment configuration was removed; no staging or production
+deployment is configured by this repository yet.
+
+The platform and custom-audio examples require customer-provided service
+endpoints. Their `example.invalid` addresses are placeholders, not Parenox
+services. The independent Cast receiver has not yet been upgraded or validated.
+
+## Local development
+
+Use Node.js 22.15 or newer and the pnpm version pinned in `package.json`.
+With Corepack installed, enable it before installing dependencies:
+
 ```bash
-$ git clone https://github.com/hiren3897/hplayer.git
-```
-
-- ### Change directory
-```bash
-cd hplayer
-```
-
-- ### Install Global Dependencies
-```bash
-pnpm install
-```
-
-- ### Run the project 
-It will start the development environment using `webpack.config.dev.js`
-```bash
+corepack enable
+pnpm install --frozen-lockfile
 pnpm start
 ```
 
-### With Docker
+The development player runs at <http://localhost:8081>. It uses the source
+configured in `src/js/index.js`; playback requires access to that media.
 
 ```bash
-# BUILD THE IMAGE
-docker build -f Dockerfile.dev . -t hplayer:dev
-
-# RUN THE DOCKER CONTAINER
-docker run -p 127.0.0.1:8081:8081 hplayer:dev
-
-# This will start the container and map port 3000 on the host to port 8081 in the container. The "-v" flag mounts the current working directory on the host to the "/app" directory inside the container, which allows for live reloading of changes made in the project.
-docker run -it --rm -p 8081:8081 -v $(pwd):/app hplayer:dev
-```
-    
-### Build the project
-#### Development Build
-```
-npm run build-dev
+pnpm run build-dev   # development build
+pnpm run build-prod  # SDK bundle and CSS in dist/
+pnpm run build-demo  # builds the SDK, then the demo in dist/demo/
+pnpm run demo        # builds the SDK and serves the demo
+pnpm test            # run regression tests
 ```
 
-#### Production Build
+`pnpm-lock.yaml` is the lockfile. Do not use npm to install dependencies.
+
+### Browser tests and release flow
+
+Browser tests need FFmpeg with `libx264`, plus Playwright's Chromium browser:
+
 ```bash
-npm run build-prod
+pnpm exec playwright install chromium
+pnpm run build-demo
+pnpm run test:e2e
 ```
+
+The browser tests use the current production bundle and a locally generated
+video; build first to avoid testing an old bundle. They currently cover basic
+Chromium playback, a failed load and multi-player playlist isolation. They do
+not yet cover live, DRM, Cast, Safari, Firefox, or real mobile devices.
+
+Work on feature branches and open a PR to `staging`. GitHub Actions checks for
+high and critical dependency advisories, runs the unit tests, builds the SDK
+and demo, and runs browser tests. A successful
+staging push saves the built SDK and demo as a workflow artifact. Test that
+exact build in the staging environment before opening a PR from `staging` to
+`main`. Production should promote the validated build, not silently rebuild it.
+Staging hosting, production deployment, branch protection and artifact
+promotion are not configured yet; do not treat the CI artifact as a deployment.
+
+## SDK integration
+
+The production build exposes the `HPlayer` global from `dist/HPlayer.bundle.js`
+and styles from `dist/index.css`:
+
+```js
+const player = new HPlayer(videoElement, containerElement, {
+  basic: { source: 'https://example.com/manifest.mpd' }
+});
+
+await player.init_();
+// When the website removes the player:
+await player.destroy();
+```
+
+`init_()` and `loadAssets_()` return promises. Playback errors are also
+dispatched on `player.controls_` as `h_player_player_error` events; a playback
+failure can be reported by event without rejecting the promise. Call `init_()`
+before requesting configuration changes. Changes requested during initialization
+or another change are processed in order; an invalid configuration rejects.
+Always await `destroy()` when removing a player, and create a new instance
+instead of reusing a destroyed one.
+
+The SDK uses Shaka 5. Existing `addBigPlayButton`, `airplay`, and string DRM
+robustness options are translated for compatibility. Other Shaka-specific
+configuration changes may require updating an integration; consult the
+[Shaka upgrade guide](https://shaka-player-demo.appspot.com/docs/api/tutorial-upgrade.html)
+and verify the streams, browser support, DRM and Cast setup used by your site.
+
+## Low-latency live streams
+
+Live synchronization is opt-in. Pass Shaka's configuration through HPlayer:
+
+```js
+player_configurations: {
+  streaming: {
+    lowLatencyMode: true,
+    liveSync: {
+      enabled: true,
+      targetLatency: 1.5,
+      targetLatencyTolerance: 0.5,
+      minPlaybackRate: 0.95,
+      maxPlaybackRate: 1.1
+    }
+  }
+}
+```
+
+The stream and server must support the desired latency; this is a target, not a
+guarantee. Shaka's live sync uses its seek range and a symmetric tolerance. It
+does not reproduce the experimental manager's 10-second hard seek to live.
+
+## Docker
+
+```bash
+docker build -f Dockerfile.dev -t hplayer:dev .
+docker run --rm -p 8081:8081 hplayer:dev
+
+docker build -t hplayer:demo .
+docker run --rm -p 8080:80 hplayer:demo
+```
+
+The production demo image builds the SDK before building the demo. The Cast
+receiver in `cast_receiver/` currently uses a separate, checked-in Shaka
+bundle; updating the SDK dependency does not update that receiver.

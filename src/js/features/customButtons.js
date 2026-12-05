@@ -38,9 +38,9 @@ const CustomButtons = class extends shaka.ui.Element {
 
     const customButtonIcon = createHTMLElement('span');
     if (isMaterialSymbol) {
-      customButtonIcon.classList.add('hexa-player-symbols');
+      customButtonIcon.classList.add('h_player-player-symbols');
     } else {
-      customButtonIcon.classList.add('hexa-player-icons');
+      customButtonIcon.classList.add('h_player-player-icons');
     }
     customButtonIcon.classList.add('md-22');
     customButtonIcon.style.color = buttonInfo.color;

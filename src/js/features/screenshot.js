@@ -24,7 +24,7 @@ const ScreenShot = class extends shaka.ui.Element {
     this.snapButton_.classList.add('snapshot-button');
     this.snapButton_.classList.add('shaka-tooltip');
     const snapIcon = document.createElement('span');
-    snapIcon.classList.add('hexa-player-icons');
+    snapIcon.classList.add('h_player-player-icons');
     snapIcon.textContent = 'photo_camera';
     this.snapButton_.appendChild(snapIcon);
     this.parent.appendChild(this.snapButton_);

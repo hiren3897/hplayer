@@ -18,24 +18,24 @@ But the code example is functional.
 </head>
 <body>
 <!-- Container for the UI overlay-->
-<div class="hexa-container">
-    <!-- HTMLVideoElement, width and height to 100% required to fill the hexa-container -->
-    <video class="hexa-player" style="width:100%;height:100%"></video>
+<div class="h_player-container">
+    <!-- HTMLVideoElement, width and height to 100% required to fill the h_player-container -->
+    <video class="h_player-player" style="width:100%;height:100%"></video>
 </div>
 <!-- HPlayer compiled JS library: -->
     <script src="js/HPlayer.bundle.js"></script>
     <!-- For hls support -->
     <script defer src="https://github.com/videojs/mux.js/releases/download/v5.13.0/mux.min.js"></script>
 <script>
-const videoContainer = document.querySelector('.hexa-container')
-const video = document.querySelector('.hexa-player');
+const videoContainer = document.querySelector('.h_player-container')
+const video = document.querySelector('.h_player-player');
 const options = {
   basic: {
     source: 'player-platform:20210901_33951609_00000HR', // Player platform video id
   },
-  hexa_configurations: {
+  h_player_configurations: {
     player_platform: { // Player platform backend description/configuration
-      endpoint: 'https://equidia-vodce-p-api.hexaglobe.net/video/info',
+      endpoint: 'https://example.invalid/video/info',
       publicKey: 'b16d48525feb78bb5f729ab781e2b3cc',
       hash: '03bbf347999d0e36882bcb3be9761e57ecf84af7f7922a81b76826edc014aa8e',
       expiresAt: '1631785491',
@@ -79,7 +79,7 @@ To change video displayed without reloading the whole player.
 
 [source,javascript]
 ----
-// This will use the hexa_configurations.player_platform configuration given when doing new HPlayer()
+// This will use the h_player_configurations.player_platform configuration given when doing new HPlayer()
 hplayer.loadAssets_({
   basic: {
       source : 'player-platform:MY_VIDEO_ID'

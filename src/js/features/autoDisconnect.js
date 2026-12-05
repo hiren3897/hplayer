@@ -30,15 +30,13 @@ const AutoDisconnectFeature = class extends shaka.ui.Element {
 
     this.notificationService_ = this.controls.getPlayer().playerNotificationService;
 
+    this.eventManager.listen(this.player, 'unloading', () => this.clearTimers_());
     this.eventManager.listen(this.player, 'loaded', () => {
-      clearInterval(this.sessionTimeoutCounter);
-      clearInterval(this.promptTimeCounter);
-      this.sessionTimeoutCounter = null;
-      this.promptTimeCounter = null
+      this.clearTimers_();
       this.sessionTimeoutCounter = setInterval(() => {
         const notificationConfig = {
           title: 'ALERT!!!',
-          style: 'hexa-notification-info',
+          style: 'h_player-notification-info',
           // TODO localization
           message: this.autoDisconnectFeatureConfig_.promptMessage,
           actions: ['close', {
@@ -80,6 +78,18 @@ const AutoDisconnectFeature = class extends shaka.ui.Element {
       this.sessionTimeoutCounter = null;
       this.promptTimeCounter = null
     }, this.autoDisconnectFeatureConfig_.promptTime * 1000);
+  }
+
+  release() {
+    this.clearTimers_();
+    super.release();
+  }
+
+  clearTimers_() {
+    clearInterval(this.sessionTimeoutCounter);
+    clearInterval(this.promptTimeCounter);
+    this.sessionTimeoutCounter = null;
+    this.promptTimeCounter = null;
   }
 };
 

@@ -10,9 +10,9 @@
   }
 }
 
-.hexa-notifications-container {
+.h_player-notifications-container {
   // Base class
-  .hexa-notification {
+  .h_player-notification {
     display: grid;
     max-width: 250px;
     overflow: hidden;
@@ -29,7 +29,7 @@
     @include stack
   }
 
-  .hexa-notification-position {
+  .h_player-notification-position {
     position: absolute;
     top: 0;
     left: 0;
@@ -38,7 +38,7 @@
   }
 
 
-  .hexa-notification-header {
+  .h_player-notification-header {
     display: -ms-flexbox;
     display: flex;
     -ms-flex-align: center;
@@ -50,11 +50,11 @@
     border-bottom: 1px solid rgba(0, 0, 0, .05);
     box-sizing: border-box;
 
-    .hexa-notification-message-type {
+    .h_player-notification-message-type {
       margin-right: auto !important;
     }
 
-    .hexa-notification-close-button {
+    .h_player-notification-close-button {
       padding: 0;
       background-color: transparent;
       border: 0;
@@ -75,22 +75,22 @@
     }
   }
 
-  .hexa-notification-body {
+  .h_player-notification-body {
     padding: 0.75rem;
   }
 
-  .hexa-notification-show {
+  .h_player-notification-show {
     display: block;
     opacity: 1;
   }
 
-  .hexa-notification-hide {
+  .h_player-notification-hide {
     display: none;
     opacity: 0;
   }
 
 
-  .hexa-notification-button {
+  .h_player-notification-button {
     display: inline-block;
     font-weight: 400;
     line-height: 1.5;
@@ -107,7 +107,7 @@
     transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
     -webkit-appearance: button;
   }
-  .hexa-notification-buttons-container {
+  .h_player-notification-buttons-container {
     padding-top: 0.5rem;
     margin-top: 0.5rem;
     border-top: 1px solid #dee2e6;
@@ -115,19 +115,19 @@
 
 
   // Modifier classes
-  .hexa-notification-info {
+  .h_player-notification-info {
     border-left-color: #5bc0de;
   }
 
-  .hexa-notification-warning {
+  .h_player-notification-warning {
     border-left-color: #ffef45;
   }
 
-  .hexa-notification-error {
+  .h_player-notification-error {
     border-left-color: #e50a0a;
   }
 
-  .hexa-notification-success {
+  .h_player-notification-success {
     border-left-color: #67f065;
   }
 }

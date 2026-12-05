@@ -30,11 +30,12 @@ for (const [index, type] of demoList.entries()) {
   `;
   selector.insertAdjacentHTML('afterbegin', html);
 }
-document.querySelector('.video-list').addEventListener('change', function() {
+document.querySelector('.video-list').addEventListener('change', async function() {
   const selectedDemo = this.querySelector(`[id='${this.value}']`);
 
-  if (this.value.includes('WebVTT')) {
-    hplayer.loadAssets_({
+  try {
+    if (this.value.includes('WebVTT')) {
+      await hplayer.loadAssets_({
       basic: {
         source: selectedDemo.getAttribute('sourceUrl')
       },
@@ -45,15 +46,15 @@ document.querySelector('.video-list').addEventListener('change', function() {
           data: {
             withWebVtt: selectedDemo.getAttribute('withWebVtt').includes('true'),
             webVttInfo: {
-              url: 'https://test-drm.hexaglobe.net/hrathod/thumbtest/webvtt/thumbs.vtt',
+              url: 'assets/thumbnails.vtt',
               mimeType: '',
             }
           }
         }
       ]
-    });
-  } else {
-    hplayer.loadAssets_({
+      });
+    } else {
+      await hplayer.loadAssets_({
       basic: {
         source: selectedDemo.getAttribute('sourceUrl')
       },
@@ -66,6 +67,9 @@ document.querySelector('.video-list').addEventListener('change', function() {
           }
         }
       ]
-    });
+      });
+    }
+  } catch (error) {
+    console.error('Unable to change the thumbnail demo source:', error);
   }
 });

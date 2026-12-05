@@ -20,7 +20,7 @@ const BigLiveButton = class extends shaka.ui.Element {
     this.bigLiveButton_ = document.createElement('button');
     this.bigLiveButton_.classList.add('big-player-live-button');
     this.bigLiveIcon_ = document.createElement('span');
-    this.bigLiveIcon_.classList.add('hexa-player-icons');
+    this.bigLiveIcon_.classList.add('h_player-player-icons');
     this.bigLiveIcon_.classList.add('shaka-tooltip');
     this.bigLiveIcon_.textContent = 'redo';
     this.bigLiveButton_.appendChild(this.bigLiveIcon_);
@@ -70,9 +70,9 @@ const BigLiveButton = class extends shaka.ui.Element {
       if (document.fullscreenElement) {
         this.bigLiveButton_.classList.remove('big-player-live-button');
         this.bigLiveButton_.classList.add('big-player-live-button-fullscreen');
-        this.bigLiveIcon_.classList.add('hexa-fullscreen-icon');
+        this.bigLiveIcon_.classList.add('h_player-fullscreen-icon');
       } else {
-        this.bigLiveIcon_.classList.remove('hexa-fullscreen-icon');
+        this.bigLiveIcon_.classList.remove('h_player-fullscreen-icon');
         this.bigLiveButton_.classList.add('big-player-live-button');
         this.bigLiveButton_.classList.remove('big-player-live-button-fullscreen');
       }

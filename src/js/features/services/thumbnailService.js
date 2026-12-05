@@ -118,14 +118,4 @@ export class ThumbnailService {
         return this.seekBar_
     }
 
-    async getThumbnailsTrack(webVttInfo) {
-        console.log(webVttInfo)
-        await this.player_.addThumbnailsTrack(`${webVttInfo.url}`, `${webVttInfo.mimeType}`);
-
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                resolve(this.player_.getImageTracks()[0]);
-            }, 1.5 * 1000); // it by defaults requires a delay of 1.5 seconds to get the chapters
-        });
-    }
 }

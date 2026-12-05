@@ -1,6 +1,8 @@
 import {createButton, createHTMLElement} from '../util/domUtils';
 import {NotificationService} from "./notificationService";
 
+let lastNotificationId = 0;
+
 export class Notification {
 
   /**
@@ -83,15 +85,16 @@ export class Notification {
 
     this.serviceContainer_ = notificationsContainer;
 
-    this.id_ = Date.now();
+    this.id_ = Math.max(Date.now(), lastNotificationId + 1);
+    lastNotificationId = this.id_;
 
   }
 
   createTemplate() {
     this.container_ = createHTMLElement('div');
-    this.container_.classList.add('hexa-notification');
+    this.container_.classList.add('h_player-notification');
     this.container_.id = this.id_;
-    this.container_.classList.add('hexa-notification-position');
+    this.container_.classList.add('h_player-notification-position');
     this.container_.classList.add(`${this.style_}`)
     this.createNotificationHeader();
     this.createNotificationBody();
@@ -101,10 +104,10 @@ export class Notification {
 
   createNotificationHeader() {
     this.header_ = createHTMLElement('div');
-    this.header_.classList.add('hexa-notification-header');
+    this.header_.classList.add('h_player-notification-header');
     const html = `
-      <strong class="hexa-notification-message-type">${this.title_}</strong>
-      <button type="button" class="hexa-notification-close-button" aria-label="Close Toast Notification">
+      <strong class="h_player-notification-message-type">${this.title_}</strong>
+      <button type="button" class="h_player-notification-close-button" aria-label="Close Toast Notification">
         <span aria-hidden="true">&times;</span>
       </button>
     `;
@@ -114,7 +117,7 @@ export class Notification {
 
   createNotificationBody() {
     this.body_ = createHTMLElement('div');
-    this.body_.classList.add('hexa-notification-body');
+    this.body_.classList.add('h_player-notification-body');
     this.body_.textContent = this.message_;
     this.container_.appendChild(this.body_)
     this.createButtonsContainer()
@@ -122,7 +125,7 @@ export class Notification {
 
   createButtonsContainer() {
     this.buttonsContainer_ = createHTMLElement('div');
-    this.buttonsContainer_.classList.add('hexa-notification-buttons-container');
+    this.buttonsContainer_.classList.add('h_player-notification-buttons-container');
     this.body_.appendChild(this.buttonsContainer_)
   }
 
@@ -133,7 +136,7 @@ export class Notification {
    */
   createCustomButton(customButtonName, callBack) {
     const customButton = createButton();
-    customButton.classList.add(`hexa-notification-button`)
+    customButton.classList.add(`h_player-notification-button`)
     customButton.title = `${customButtonName}`;
     customButton.textContent = `${customButtonName}`;
     customButton.ariaLabel = `${customButtonName}`;

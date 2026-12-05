@@ -114,9 +114,9 @@
 
         <% if(title === 'dvr-mode-button'){ %>
             setTimeout(() => {
-                const dvrButton = hplayer.getControlPanelButtons('hexa-dvr-mode-button');
+                const dvrButton = hplayer.getControlPanelButtons('h_player-dvr-mode-button');
                 dvrButton.disabled = true;
-                hplayer.changeButtonTooltipContext('hexa-dvr-mode-button', 'The DVR mode is not usable for demo at the moment.');
+                hplayer.changeButtonTooltipContext('h_player-dvr-mode-button', 'The DVR mode is not usable for demo at the moment.');
             }, 400);
         <% } %>
     </script>

@@ -24,7 +24,7 @@ const PopUpListPlayerDialog = class extends shaka.ui.Element {
 
     const buttonIcon = createHTMLElement('span');
     buttonIcon.classList.add('icon-big');
-    buttonIcon.classList.add('hexa-player-icons');
+    buttonIcon.classList.add('h_player-player-icons');
     buttonIcon.textContent = 'person';
     buttonIcon.style.color = '#2fdec3';
     this.buttonPopUp_.appendChild(buttonIcon);
@@ -34,7 +34,7 @@ const PopUpListPlayerDialog = class extends shaka.ui.Element {
     // the container dialog to be displayed on click of icon
     this.popupContainer_ = createHTMLElement('div');
     this.popupContainer_.classList.add('popup-list-container');
-    this.popupContainer_.classList.add('hexa-hidden');
+    this.popupContainer_.classList.add('h_player-hidden');
 
     // close button to close the dialog
     this.closeButton_ = createButton();
@@ -66,7 +66,7 @@ const PopUpListPlayerDialog = class extends shaka.ui.Element {
    * @description - to open the player popup list dialog container.
    */
   openModal() {
-    this.popupContainer_.classList.remove('hexa-hidden');
+    this.popupContainer_.classList.remove('h_player-hidden');
     this.popupContainer_.style.pointerEvents = 'all';
   }
 
@@ -75,7 +75,7 @@ const PopUpListPlayerDialog = class extends shaka.ui.Element {
    * @description - to open the player popup list dialog container.
    */
   closeModal() {
-    this.popupContainer_.classList.add('hexa-hidden');
+    this.popupContainer_.classList.add('h_player-hidden');
     this.popupContainer_.style.pointerEvents = 'none';
   }
 

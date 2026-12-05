@@ -70,7 +70,7 @@ const ChaptersVOD = class extends shaka.ui.Element {
         this.previousChapterButton_ = createButton();
         this.previousChapterButton_.classList.add('previous-chapter-button');
         const previousIcon_ = createHTMLElement('span');
-        previousIcon_.classList.add('hexa-player-icons');
+        previousIcon_.classList.add('h_player-player-icons');
         previousIcon_.classList.add('md-25');
         previousIcon_.textContent = 'chevron_left';
         this.previousChapterButton_.appendChild(previousIcon_);
@@ -80,7 +80,7 @@ const ChaptersVOD = class extends shaka.ui.Element {
         this.nextChapterButton_ = createButton();
         this.nextChapterButton_.classList.add('next-chapter-button');
         const nextIcon_ = createHTMLElement('span');
-        nextIcon_.classList.add('hexa-player-icons');
+        nextIcon_.classList.add('h_player-player-icons');
         nextIcon_.classList.add('md-25');
         nextIcon_.textContent = 'chevron_right';
         this.nextChapterButton_.appendChild(nextIcon_);
@@ -90,7 +90,7 @@ const ChaptersVOD = class extends shaka.ui.Element {
         this.lastChapterButton_ = createButton();
         this.lastChapterButton_.classList.add('last-chapter-button');
         const lastIcon_ = createHTMLElement('span');
-        lastIcon_.classList.add('hexa-player-icons');
+        lastIcon_.classList.add('h_player-player-icons');
         lastIcon_.classList.add('md-25');
         lastIcon_.textContent = 'last_page';
         this.lastChapterButton_.appendChild(lastIcon_);
@@ -201,7 +201,7 @@ const ChaptersVOD = class extends shaka.ui.Element {
                     status: 'inactive'
                 }));
                 this.chapterService = new ChapterService(this.chapters, this.player, this.controls);
-                this.chapterService.markChaptersOnTimeline('hexa-vod-chapter-markers');
+                this.chapterService.markChaptersOnTimeline('h_player-vod-chapter-markers');
                 this.manageNavigationButtons()
                 this.navigationButtonsLabelInitialState();
 
@@ -222,13 +222,13 @@ const ChaptersVOD = class extends shaka.ui.Element {
                             }
                             if (!displayChapterTitle) {
                                 this.vodChapterTitleElement_.style.display = 'none';
-                                this.controls.getControlsContainer().querySelectorAll('.hexa-vod-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)')
+                                this.controls.getControlsContainer().querySelectorAll('.h_player-vod-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)')
                             }
                         }
                     })
                     this.eventManager.listen(this.shakaSeekbar_, 'mouseleave', (event) => {
                         this.vodChapterTitleElement_.style.display = 'none';
-                        this.controls.getControlsContainer().querySelectorAll('.hexa-vod-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)')
+                        this.controls.getControlsContainer().querySelectorAll('.h_player-vod-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)')
                     })
 
                     /**
@@ -246,14 +246,14 @@ const ChaptersVOD = class extends shaka.ui.Element {
                             }
                             if (!displayChapterTitle) {
                                 this.vodChapterTitleElement_.style.display = 'none';
-                                this.controls.getControlsContainer().querySelectorAll('.hexa-vod-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)')
+                                this.controls.getControlsContainer().querySelectorAll('.h_player-vod-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)')
                             }
                         }
                     })
 
                     this.eventManager.listen(this.shakaSeekbar_, 'touchend', (event) => {
                         this.vodChapterTitleElement_.style.display = 'none';
-                        this.controls.getControlsContainer().querySelectorAll('.hexa-vod-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)')
+                        this.controls.getControlsContainer().querySelectorAll('.h_player-vod-chapter-markers > *').forEach(el => el.style.transform = 'scaleY(1)')
                     })
                 }
             }
@@ -262,7 +262,7 @@ const ChaptersVOD = class extends shaka.ui.Element {
 
     createVODChapterMarkersContainer() {
         this.vodChapterMarkerContainer_ = createHTMLElement('div');
-        this.vodChapterMarkerContainer_.classList.add('hexa-vod-chapter-markers');
+        this.vodChapterMarkerContainer_.classList.add('h_player-vod-chapter-markers');
     }
 
     /**
@@ -275,11 +275,7 @@ const ChaptersVOD = class extends shaka.ui.Element {
     async getChaptersData(chapterUrl, language, mimeType) {
         await this.player.addChaptersTrack(`${chapterUrl}`, `${language}`, `${mimeType}`);
 
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                resolve(this.player.getChapters(`${language}`));
-            }, 1.5 * 1000); // it by defaults requires a delay of 1.5 seconds to get the chapters
-        });
+        return this.player.getChaptersAsync(language);
     }
 
     /**
@@ -394,7 +390,7 @@ const ChaptersVOD = class extends shaka.ui.Element {
      */
     createVodChapterTitleElement() {
         this.vodChapterTitleElement_ = createHTMLElement('div');
-        this.vodChapterTitleElement_.classList.add('hexa-vod-chapter-title');
+        this.vodChapterTitleElement_.classList.add('h_player-vod-chapter-title');
         this.controls.getControlsContainer().appendChild(this.vodChapterTitleElement_);
     }
 

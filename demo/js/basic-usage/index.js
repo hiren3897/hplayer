@@ -27,7 +27,7 @@ const options = {
 
 const notificationConfig = {
   title: 'Success',
-  style: 'hexa-notification-success',
+  style: 'h_player-notification-success',
   message: 'Hplayer Loaded',
   actions: ['close'],
   seconds: 5

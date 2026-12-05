@@ -38,19 +38,31 @@ export const getAllChildElements = (tagName) => {
   return document.querySelectorAll(`${tagName}`);
 };
 
-export const getNextVideoPopupDialogTemplate = (containerConfig) => {
-  return `
-      <div class="redirect-video-card" style="background-image: url(${containerConfig?.thumbnail})">
-        <p class="hexa-redirect-message">Playing next video in ...</p>
-        <div class="redirect-video-card-title">
-            ${containerConfig?.title}
-        </div>
-        <div id="hexa-redirect-clock">
-            <span id="hexa-redirect-seconds">${containerConfig?.auto_second}</span>
-            <div class="pie spinner"></div>
-        </div>
-    </div>
-      `;
+export const createNextVideoPopupDialog = (containerConfig) => {
+  const card = createHTMLElement('div');
+  card.classList.add('redirect-video-card');
+  if (containerConfig?.thumbnail) {
+    card.style.backgroundImage = `url(${JSON.stringify(containerConfig.thumbnail)})`;
+  }
+  const message = createHTMLElement('p');
+  message.classList.add('h_player-redirect-message');
+  message.textContent = 'Playing next video in ...';
+  const title = createHTMLElement('div');
+  title.classList.add('redirect-video-card-title');
+  title.textContent = containerConfig?.title ?? '';
+  const clock = createHTMLElement('div');
+  clock.id = 'h_player-redirect-clock';
+  const seconds = createHTMLElement('span');
+  seconds.id = 'h_player-redirect-seconds';
+  seconds.textContent = String(containerConfig?.auto_second ?? '');
+  const spinner = createHTMLElement('div');
+  spinner.classList.add('pie', 'spinner');
+  clock.appendChild(seconds);
+  clock.appendChild(spinner);
+  card.appendChild(message);
+  card.appendChild(title);
+  card.appendChild(clock);
+  return card;
 };
 
 export const createPlayAndStopButtons = () => {

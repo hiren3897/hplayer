@@ -56,8 +56,8 @@ export class ChapterService {
             } else {
                 this.chapters_ = event.chapters
             }
-            //this.clearChapters('hexa-live-chapter-markers');
-            this.markChaptersOnTimeline('hexa-live-chapter-markers')
+            //this.clearChapters('h_player-live-chapter-markers');
+            this.markChaptersOnTimeline('h_player-live-chapter-markers')
         })
     }
 
@@ -227,7 +227,7 @@ export class ChapterService {
         chapterDiv.style.background = `${chapter.color ?? this.chaptersMarkerColor_}`
         chapterDiv.style.height = '100%'
         if (className === 'tags') {
-            chapterDiv.classList.add('hexa-tag-marker');
+            chapterDiv.classList.add('h_player-tag-marker');
             chapterDiv.classList.add('shaka-tooltip');
             chapterDiv.style.setProperty('--before-border-left', `25px solid ${chapter.color}`);
             if (chapter.start > 0.5) {

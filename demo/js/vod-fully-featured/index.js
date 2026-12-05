@@ -154,7 +154,7 @@ const options = {
           {
             name: 'facebook',
             contents: {
-              url: 'https://www.hexaglobe.com/en',
+              url: 'https://www.parenox.com/',
               quote: 'your quotes to share',
               hashtag: '#hiren'
             }
@@ -162,7 +162,7 @@ const options = {
           {
             name: 'twitter',
             contents: {
-              url: 'https://www.hexaglobe.com/en',
+              url: 'https://www.parenox.com/',
               title: 'hello from hplayer',
               via: 'hiren03',
               hashtags: 'IT, Telecom'
@@ -171,44 +171,44 @@ const options = {
           {
             name: 'reddit',
             contents: {
-              url: 'https://www.hexaglobe.com/en',
+              url: 'https://www.parenox.com/',
               title: 'hello from hplayer'
             }
           },
           {
             name: 'pinterest',
             contents: {
-              url: 'https://www.hexaglobe.com/en',
+              url: 'https://www.parenox.com/',
               title: 'hello from hplayer',
-              media: 'https://static.iquesta.com/logo/iquesta/Hexaglobe.gif'
+              media: 'https://www.parenox.com/parenox-logo.png'
             }
           },
           {
             name: 'linkedin',
             contents: {
-              url: 'https://www.hexaglobe.com/en'
+              url: 'https://www.parenox.com/'
             }
           },
           {
             name: 'telegram',
             contents: {
-              url: 'https://www.hexaglobe.com',
+              url: 'https://www.parenox.com/',
               title: 'hello from hplayer.'
             }
           },
           {
             name: 'vkontakte',
             contents: {
-              url: 'https://www.hexaglobe.com',
+              url: 'https://www.parenox.com/',
               title: 'hello from hplayer.',
-              image: 'https://static.iquesta.com/logo/iquesta/Hexaglobe.gif',
+              image: 'https://www.parenox.com/parenox-logo.png',
               comment: 'you comments for the post.'
             }
           },
           {
             name: 'whatsapp',
             contents: {
-              url: 'https://www.hexaglobe.com',
+              url: 'https://www.parenox.com/',
               title: 'hello from hplayer.'
             }
           }
@@ -227,7 +227,7 @@ const options = {
 
 const notificationConfig = {
   title: 'Success',
-  style: 'hexa-notification-success',
+  style: 'h_player-notification-success',
   message: 'Hplayer Loaded',
   actions: ['close'],
   seconds: 5

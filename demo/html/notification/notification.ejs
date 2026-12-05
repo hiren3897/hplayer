@@ -115,7 +115,7 @@
      */
 </script>
 <!-- END HPlayer javascript -->
-<!-- START HEXAGLOBE PLAYER API javascript -->
+<!-- START HPLAYER API javascript -->
 <script>
     const buttons = {
         typeError: document.querySelector('#type-error'),
@@ -128,7 +128,7 @@
     buttons.typeError.onclick = () => {
         const notificationConfig = {
             title: 'ERROR',
-            style: 'hexa-notification-error',
+            style: 'h_player-notification-error',
             message: 'The is an error message.',
             actions: ['close'],
             seconds: 100
@@ -139,7 +139,7 @@
     buttons.typeWarning.onclick = () => {
         const notificationConfig = {
             title: 'WARNING',
-            style: 'hexa-notification-warning',
+            style: 'h_player-notification-warning',
             message: 'This is a warning notification',
             actions: ['close'],
             seconds: 10
@@ -150,7 +150,7 @@
     buttons.typeSuccess.onclick = () => {
         const notificationConfig = {
             title: 'SUCCESS',
-            style: 'hexa-notification-success',
+            style: 'h_player-notification-success',
             message: 'The Success message notification.',
             actions: ['close'],
             seconds: 10
@@ -161,7 +161,7 @@
     buttons.typeInfo.onclick = () => {
         const notificationConfig = {
             title: 'INFO',
-            style: 'hexa-notification-info',
+            style: 'h_player-notification-info',
             message: 'This in an information notification.',
             actions: ['close'],
             seconds: 10
@@ -172,7 +172,7 @@
     buttons.typeCustom.onclick = () => {
         const notificationConfig = {
             title: 'CUSTOM TITLE',
-            style: 'hexa-notification-custom',
+            style: 'h_player-notification-custom',
             message: 'This is a custom notification',
             actions: ['close'],
             seconds: 10
@@ -181,6 +181,6 @@
     };
 
 </script>
-<!-- END HEXAGLOBE PLAYER API javascript -->
+<!-- END HPLAYER API javascript -->
 </body>
 </html>
