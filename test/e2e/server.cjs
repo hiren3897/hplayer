@@ -8,7 +8,8 @@ const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'hplayer-e2e-')
 const fixture = path.join(temporaryDirectory, 'video.mp4');
 const generated = spawnSync('ffmpeg', [
   '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=160x90:rate=15',
-  '-t', '4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', fixture
+  '-t', '4', '-c:v', 'libx264', '-g', '15', '-keyint_min', '15', '-sc_threshold', '0',
+  '-pix_fmt', 'yuv420p', '-movflags', '+faststart', fixture
 ], { encoding: 'utf8' });
 if (generated.error || generated.status !== 0) {
   fs.rmSync(temporaryDirectory, { recursive: true });
@@ -25,6 +26,24 @@ if (dash.error || dash.status !== 0) {
   fs.rmSync(temporaryDirectory, { recursive: true });
   throw new Error(`Unable to generate DASH fixture: ${dash.error?.message || dash.stderr}`);
 }
+
+const hlsDirectory = path.join(temporaryDirectory, 'hls');
+fs.mkdirSync(hlsDirectory);
+const hls = spawnSync('ffmpeg', [
+  '-hide_banner', '-loglevel', 'error', '-i', fixture, '-map', '0:v:0', '-c', 'copy',
+  '-f', 'hls', '-hls_time', '1', '-hls_list_size', '0', path.join(hlsDirectory, 'vod.m3u8')
+], { encoding: 'utf8' });
+if (hls.error || hls.status !== 0) {
+  fs.rmSync(temporaryDirectory, { recursive: true });
+  throw new Error(`Unable to generate HLS fixture: ${hls.error?.message || hls.stderr}`);
+}
+const hlsPlaylist = fs.readFileSync(path.join(hlsDirectory, 'vod.m3u8'), 'utf8');
+const hlsSegments = [...hlsPlaylist.matchAll(/#EXTINF:([^\n]+),\r?\n(vod\d+\.ts)/g)]
+  .map((match) => ({ duration: match[1], file: match[2] }));
+if (hlsSegments.length < 4) {
+  throw new Error('HLS fixture must contain at least four segments.');
+}
+let livePlaylistRequests = 0;
 
 process.on('exit', () => fs.rmSync(temporaryDirectory, { recursive: true, force: true }));
 const packed = spawnSync('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temporaryDirectory], {
@@ -71,6 +90,23 @@ const server = http.createServer((request, response) => {
   } else if (url.pathname === '/video.mp4') {
     content = fs.readFileSync(fixture);
     contentType = 'video/mp4';
+  } else if (url.pathname === '/hls/live.m3u8') {
+    const first = Math.min(livePlaylistRequests++, hlsSegments.length - 3);
+    const segments = hlsSegments.slice(first, first + 3);
+    content = Buffer.from([
+      '#EXTM3U', '#EXT-X-VERSION:3', '#EXT-X-TARGETDURATION:1',
+      `#EXT-X-MEDIA-SEQUENCE:${first}`,
+      ...segments.flatMap((segment) => [`#EXTINF:${segment.duration},`, segment.file]), ''
+    ].join('\n'));
+    contentType = 'application/vnd.apple.mpegurl';
+  } else if (/^\/hls\/(?:vod\.m3u8|vod\d+\.ts)$/.test(url.pathname)) {
+    const file = path.join(hlsDirectory, path.basename(url.pathname));
+    if (!fs.existsSync(file)) {
+      response.writeHead(404).end('Not found');
+      return;
+    }
+    content = fs.readFileSync(file);
+    contentType = url.pathname.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t';
   } else if (/^\/dash\/(?:manifest\.mpd|(?:init|chunk)-stream\d+-\d+\.m4s|init-stream\d+\.m4s)$/.test(url.pathname)) {
     const file = path.join(dashDirectory, path.basename(url.pathname));
     if (!fs.existsSync(file)) {
@@ -83,7 +119,7 @@ const server = http.createServer((request, response) => {
     response.writeHead(404).end('Not found');
     return;
   }
-  response.writeHead(200, { 'Content-Type': contentType, 'Content-Length': content.length });
+  response.writeHead(200, { 'Content-Type': contentType, 'Content-Length': content.length, 'Cache-Control': 'no-store' });
   response.end(content);
 });
 
