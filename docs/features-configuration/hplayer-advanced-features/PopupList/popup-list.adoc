@@ -2,6 +2,8 @@
 
 - Popup List Dialog Feature is used to display a list of data inside the video player. This feature is specially designed to display a list of players or intervenes in the video.
 - For example if we have a sport channel then it can be used to display the list of players playing in the current event.
+- Open the list with its button; the close button receives focus. Press Escape
+  or use the close button to close it and return focus to the list button.
 
 == How to configure and enable this feature
 

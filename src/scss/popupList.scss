@@ -12,20 +12,26 @@ Player PopUp list
 
 .popup-list-container {
   position: absolute;
-  top: 4px;
-  right: -3px;
-  background-color: #00000091;
+  top: 8px;
+  right: 56px;
+  background-color: rgba(15, 17, 22, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
   padding: 8px;
   box-shadow: 0 4rem 6rem rgb(0 0 0 / 30%);
   z-index: 1000;
-  width: 200px;
-  height: 100%;
-  max-height: 82%;
+  width: min(260px, calc(100% - 64px));
+  max-height: min(340px, calc(100% - 64px));
+  overflow-y: auto;
   overflow-x: hidden;
   display: block;
   pointer-events: none;
   cursor: initial;
-  box-sizing: content-box;
+  box-sizing: border-box;
+
+  &[hidden] {
+    display: none;
+  }
 
   h2,h3 {
     font-family: system-ui, serif;
@@ -48,12 +54,19 @@ Player PopUp list
     font-family: inherit;
     color: white;
     position: absolute;
-    top: 0.5rem;
-    right: 0rem;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
     font-size: 2rem;
     cursor: pointer;
     border: none;
     background: none;
+  }
+
+  .popup-list--close-button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
   }
 
   .popup-list--row {
@@ -128,4 +141,3 @@ Player PopUp list
   }
 
 }
-
