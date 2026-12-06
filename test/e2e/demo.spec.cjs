@@ -316,6 +316,129 @@ test('loop demo repeats the video and can be turned off', async({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('express mode changes speed within its range and cleans up on source changes', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/express-mode.html');
+  const video = page.locator('video').first();
+  await expect.poll(() => video.evaluate((element) => element.readyState)).toBeGreaterThanOrEqual(2);
+  const button = page.locator('.express-mode-button');
+  await button.click();
+  await expect(page.locator('.h_player-express-start-tag')).toBeVisible();
+  await expect(page.locator('.h_player-express-end-tag')).toBeVisible();
+  await video.evaluate(async(element) => { element.muted = true; element.currentTime = 2; await element.play(); });
+  await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(3.5);
+  await video.evaluate((element) => element.pause());
+  await video.evaluate((element) => { element.currentTime = 9; });
+  await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(1);
+  await video.evaluate((element) => { element.currentTime = 2; });
+  await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(3.5);
+  await button.click();
+  await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(1);
+  await expect(page.locator('.h_player-express-start-tag')).toBeHidden();
+  await button.click();
+  await video.evaluate((element) => { element.currentTime = 3; });
+  await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(3.5);
+  await page.evaluate(() => hplayer.loadAssets_({ basic: { source: 'assets/demo-alt.mp4' } }));
+  await expect(page.locator('.express-mode-button')).toHaveCount(0);
+  await expect(page.locator('.h_player-express-start-tag, .h_player-express-end-tag, .h_player-express-speed-label')).toHaveCount(0);
+  expect(await video.evaluate((element) => element.playbackRate)).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('express mode cannot be activated before its video loads', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  let releaseVideo;
+  let videoRequested = false;
+  const waitForVideo = new Promise((resolve) => { releaseVideo = resolve; });
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', async(route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== 'http://127.0.0.1:8765') return route.abort();
+    if (url.pathname === '/demo/assets/demo.mp4') {
+      videoRequested = true;
+      await waitForVideo;
+    }
+    return route.continue();
+  });
+  try {
+    await page.goto('/demo/express-mode.html', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => videoRequested).toBe(true);
+    const button = page.locator('.express-mode-button');
+    await expect(button).toBeDisabled();
+    releaseVideo();
+    await expect(button).toBeEnabled();
+    await button.click();
+    await expect(page.locator('.h_player-express-start-tag')).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    releaseVideo();
+  }
+});
+
+test('express mode remains usable when UI is reconfigured after loading', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/express-mode.html');
+  await expect(page.locator('.express-mode-button')).toBeEnabled();
+  await page.locator('.express-mode-button').click();
+  await page.locator('video').first().evaluate(async(element) => {
+    element.muted = true;
+    element.currentTime = 2;
+    await element.play();
+  });
+  await expect.poll(() => page.locator('video').first().evaluate((element) => element.playbackRate)).toBe(3.5);
+  await page.evaluate(() => hplayer.reConfigureUI({
+    controlPanelElements: ['play_pause', 'express_mode', 'fullscreen']
+  }));
+  await expect(page.locator('.express-mode-button')).toBeEnabled();
+  expect(await page.locator('video').first().evaluate((element) => element.playbackRate)).toBe(1);
+  await page.locator('.express-mode-button').click();
+  await expect(page.locator('.h_player-express-start-tag')).toBeVisible();
+  await expect(page.locator('.h_player-express-start-tag')).toHaveCount(1);
+  await expect(page.locator('.h_player-express-end-tag')).toHaveCount(1);
+  await expect(page.locator('.h_player-express-speed-label')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('express mode refreshes its markers for a replacement source', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/express-mode.html');
+  await expect(page.locator('.express-mode-button')).toBeEnabled();
+  await page.evaluate(() => hplayer.loadAssets_({
+    basic: { source: 'assets/demo-alt.mp4' },
+    advanced_features: [{
+      name: 'express_mode', visible: true,
+      data: { begin: '20%', end: '15%', express_speed: 2 }
+    }]
+  }));
+  await expect(page.locator('.express-mode-button')).toBeEnabled();
+  await page.locator('.express-mode-button').click();
+  const marker = page.locator('.h_player-express-start-tag');
+  await expect(marker).toHaveCount(1);
+  expect(parseFloat(await marker.evaluate((element) => element.style.left))).toBeCloseTo(19, 1);
+  await expect(page.locator('.h_player-express-end-tag')).toHaveCount(1);
+  await expect(page.locator('.h_player-express-speed-label')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test('share demo opens a keyboard-accessible panel and preserves full share parameters', async({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

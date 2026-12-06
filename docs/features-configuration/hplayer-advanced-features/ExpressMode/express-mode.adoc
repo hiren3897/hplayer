@@ -1,6 +1,7 @@
 = Express Mode Feature
 
 - Express-mode feature is used to run the video in express-mode between the start point and end point predefined in the player configurations.
+- The button becomes available when the video has loaded. Turning express mode off or removing the feature restores normal speed. Reconfiguring the UI resets express mode to off.
 
 == How to configure and enable this feature
 
