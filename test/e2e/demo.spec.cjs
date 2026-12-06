@@ -123,6 +123,43 @@ test('subtitle demo loads local English and French tracks', async({ page }) => {
     .toEqual(['en', 'fr']);
 });
 
+for (const example of [
+  { name: 'forward-button', button: '.forward-button', setting: 'forwardSeconds', start: 2, expected: 5, edge: 9, boundary: 10 },
+  { name: 'backward-button', button: '.backward-button', setting: 'backwardSeconds', start: 7, expected: 4, edge: 1, boundary: 0 }
+]) {
+  test(`${example.name} moves the demo video by three seconds and stops at its boundary`, async({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.chrome = window.chrome || {};
+      window.Asciidoctor = () => ({ convert: () => '' });
+    });
+    await page.route('**/*', (route) => {
+      if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+      return route.abort();
+    });
+    await page.goto(`/demo/${example.name}.html`);
+    const video = page.locator('video').first();
+    await expect.poll(() => video.evaluate((element) => element.readyState)).toBeGreaterThanOrEqual(2);
+    expect(await page.evaluate(() => hplayer.controls_.getVideo() !== hplayer.controls_.getLocalVideo())).toBe(true);
+    await expect(page.locator('#experience')).toContainText('3-second');
+    await expect(page.locator('#example-code')).toContainText(`${example.setting}: 3`);
+    const button = page.locator(example.button);
+    await expect(button).toContainText('3');
+    await expect(button).toHaveAttribute('aria-label', /3/);
+    await video.evaluate((element, time) => { element.pause(); element.currentTime = time; }, example.start);
+    await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeCloseTo(example.start, 1);
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeCloseTo(example.expected, 1);
+    await video.evaluate((element, time) => { element.currentTime = time; }, example.edge);
+    await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeCloseTo(example.edge, 1);
+    await button.click();
+    await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeCloseTo(example.boundary, 1);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('screenshot demo downloads the decoded frame through Shaka Cast proxy', async({ page }) => {
   const errors = [];
   const logged = [];

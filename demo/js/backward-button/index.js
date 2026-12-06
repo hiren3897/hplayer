@@ -17,7 +17,7 @@ const options = {
       name: 'backward_button',
       visible: true,
       data: {
-        backwardSeconds: 20,
+        backwardSeconds: 3,
         color: '#f0ea20'
       }
     }

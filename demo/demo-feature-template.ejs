@@ -41,7 +41,13 @@
         <div class="section-marker"><span>01 / EXPERIENCE</span><span>THE PLAYER IS REAL</span></div>
         <div class="section-heading">
             <div><p class="lab-eyebrow">FIRST, SEE IT IN ACTION</p><h2 id="experience-title">Press play. Start here.</h2></div>
+            <% if (title === 'forward-button') { %>
+            <p>Press play, then use the 3-second forward control to move through the 10-second sample.</p>
+            <% } else if (title === 'backward-button') { %>
+            <p>Press play, then use the 3-second backward control to revisit an earlier moment in the 10-second sample.</p>
+            <% } else { %>
             <p>This is the HPlayer SDK running in your browser, not a mockup. Some features require external streams, services, or compatible devices.</p>
+            <% } %>
         </div>
         <div class="journey-stage">
             <div class="stage-meta"><span>HPLAYER / SHAKA</span><span>LIVE PREVIEW ●</span></div>
