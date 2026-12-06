@@ -2,6 +2,8 @@
 
 - Overlay multiple image's on the video player.
 - Acceptable formats jpeg, png, etc. Also, you can provide a transparent image to the video player.
+- Overlay images do not intercept pointer interactions with the player. When
+  the feature is removed or reconfigured, its previous overlay is removed.
 
 == How to configure and enable this feature
 

@@ -109,6 +109,41 @@ test('channel selection preserves optional live and DRM configuration types', as
   expect(assets[1].availableFormats).toEqual(['hls', 'dash']);
 });
 
+test('image overlay demo keeps playback controls usable and cleans up on source changes', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    window.Asciidoctor = () => ({ convert: () => '' });
+    window.hljs = { highlightAll() {} };
+  });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/image-overlay.html');
+  const overlay = page.locator('.h_player-image-overlay');
+  await expect(overlay).toHaveCount(1);
+  await expect(overlay).toHaveCSS('pointer-events', 'none');
+  const video = page.locator('video').first();
+  await video.evaluate((element) => { element.pause(); element.muted = true; });
+  await page.getByRole('button', { name: 'Play', exact: true }).first().click();
+  await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThan(0.1);
+  await page.locator('#update_image').click();
+  await expect(overlay).toHaveCSS('background-image', /transparent_image2\.png/);
+  await page.locator('#clear_image').click();
+  await expect(overlay).toHaveCSS('background-image', 'none');
+  const feature = { name: 'image_overlay', visible: true, data: { imageUrls: ['assets/transparent_image3.png'] } };
+  await page.evaluate((config) => hplayer.loadAssets_({
+    basic: { source: 'assets/demo-alt.mp4' }, advanced_features: [config]
+  }), feature);
+  await expect(overlay).toHaveCount(1);
+  await expect(overlay).toHaveCSS('background-image', /transparent_image3\.png/);
+  await page.evaluate(() => hplayer.loadAssets_({ basic: { source: 'assets/demo.mp4' } }));
+  await expect(overlay).toHaveCount(0);
+  expect(await page.evaluate(() => Boolean(hplayer.controls_.getPlayer().image_overlay_container))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('subtitle demo loads local English and French tracks', async({ page }) => {
   await page.addInitScript(() => {
     window.Asciidoctor = () => ({ convert: () => '' });
