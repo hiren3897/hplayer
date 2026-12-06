@@ -11,8 +11,8 @@ the platform configuration is now `h_player_configurations` and the playback
 error event is `h_player_player_error`. The corresponding static event
 constant is `HPlayer.H_PLAYER_ERROR`.
 
-The former deployment configuration was removed; no staging or production
-deployment is configured by this repository yet.
+The former deployment configuration was removed; production deployment is
+not configured by this repository yet.
 
 The platform and custom-audio examples require customer-provided service
 endpoints. Their `example.invalid` addresses are placeholders, not Parenox
@@ -63,10 +63,11 @@ Work on feature branches and open a PR to `staging`. GitHub Actions checks for
 high and critical dependency advisories, runs the unit tests, builds the SDK
 and demo, and runs browser tests. A successful
 staging push saves the built SDK and demo as a workflow artifact. Test that
-exact build in the staging environment before opening a PR from `staging` to
-`main`. Production should promote the validated build, not silently rebuild it.
-Staging hosting, production deployment, branch protection and artifact
-promotion are not configured yet; do not treat the CI artifact as a deployment.
+exact build in the public [staging demo](https://hiren3897.github.io/hplayer/)
+before opening a PR from `staging` to `main`. After validation succeeds, GitHub
+Actions deploys the built demo to Pages without rebuilding it. Production should
+promote the validated build, not silently rebuild it. Production deployment,
+branch protection and artifact promotion are not configured yet.
 
 ## SDK integration
 
