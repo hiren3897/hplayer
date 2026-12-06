@@ -53,6 +53,14 @@
             <p>Try either custom control in the player to trigger its own notification.</p>
             <% } else if (title === 'chapters-vod') { %>
             <p>Use the chapter controls to navigate between the first and second halves of the sample.</p>
+            <% } else if (title === 'rewind') { %>
+            <p>Press play, then use rewind to cycle through reverse speeds and return to normal playback.</p>
+            <% } else if (title === 'fast-forward') { %>
+            <p>Use fast-forward to cycle through faster speeds and return to normal playback.</p>
+            <% } else if (title === 'playback') { %>
+            <p>Open the playback speed control to select a speed or return to 1x.</p>
+            <% } else if (title === 'loop') { %>
+            <p>Turn loop on to repeat the sample, then turn it off to stop repeating.</p>
             <% } else { %>
             <p>This is the HPlayer SDK running in your browser, not a mockup. Some features require external streams, services, or compatible devices.</p>
             <% } %>

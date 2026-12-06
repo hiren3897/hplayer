@@ -6,6 +6,9 @@
 
 - Configure the required rates(speeds) for rewind. By default, it takes *[-1, -2, -4, -8]*.
 
+Include `1` in `rewindRates` if the rewind button should cycle back to normal
+playback. The rewind demo uses `[-1, -2, -4, -5, -8, 1]`.
+
 == How to configure and enable this feature
 
 [source, json]
@@ -15,7 +18,7 @@
     "controlPanelElements": [
       "rewind"
     ],
-    "rewindRates": [-1, -2, -4, -8],
+    "rewindRates": [-1, -2, -4, -8, 1]
   }
 }
 ----

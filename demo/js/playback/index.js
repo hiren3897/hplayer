@@ -11,11 +11,7 @@ const options = {
       'mute',
       'volume',
       'playback_rate',
-      'fullscreen',
-      'overflow_menu'
-    ],
-    overflowMenuButtons: [
-      'playback_rate'
+      'fullscreen'
     ],
     playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.233, 3.11],
   }
