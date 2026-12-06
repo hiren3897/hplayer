@@ -54,6 +54,47 @@ jobs:
             dist/demo/
           if-no-files-found: error
 
+      - name: Prepare staging Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/demo
+
+  staging-demo:
+    name: Deploy staging demo
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: staging-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Check staging is still current
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          BUILD_SHA: ${{ github.sha }}
+        run: |
+          current_sha="$(gh api "repos/$REPOSITORY/git/ref/heads/staging" --jq .object.sha)"
+          if [ "$current_sha" = "$BUILD_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping outdated staging build $BUILD_SHA; current staging is $current_sha."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy validated demo
+        if: steps.current.outputs.deploy == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4
+
   production-source:
     name: Require staging for production PRs
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
