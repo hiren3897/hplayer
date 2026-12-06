@@ -333,6 +333,7 @@ test('express mode changes speed within its range and cleans up on source change
   await expect(page.locator('.h_player-express-end-tag')).toBeVisible();
   await video.evaluate(async(element) => { element.muted = true; element.currentTime = 2; await element.play(); });
   await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(3.5);
+  await video.evaluate((element) => element.pause());
   await video.evaluate((element) => { element.currentTime = 9; });
   await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(1);
   await video.evaluate((element) => { element.currentTime = 2; });
@@ -341,6 +342,7 @@ test('express mode changes speed within its range and cleans up on source change
   await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(1);
   await expect(page.locator('.h_player-express-start-tag')).toBeHidden();
   await button.click();
+  await video.evaluate((element) => { element.currentTime = 3; });
   await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(3.5);
   await page.evaluate(() => hplayer.loadAssets_({ basic: { source: 'assets/demo-alt.mp4' } }));
   await expect(page.locator('.express-mode-button')).toHaveCount(0);
