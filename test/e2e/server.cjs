@@ -87,6 +87,20 @@ const server = http.createServer((request, response) => {
   } else if (url.pathname === '/index.css') {
     content = fs.readFileSync(css);
     contentType = 'text/css';
+  } else if (url.pathname.startsWith('/demo/')) {
+    const demoDirectory = path.resolve(__dirname, '../../dist/demo');
+    const file = path.resolve(demoDirectory, `.${url.pathname.slice('/demo'.length)}`);
+    if (!file.startsWith(`${demoDirectory}${path.sep}`) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      response.writeHead(404).end('Not found');
+      return;
+    }
+    content = fs.readFileSync(file);
+    contentType = {
+      '.html': 'text/html; charset=utf-8',
+      '.js': 'text/javascript',
+      '.css': 'text/css',
+      '.mp4': 'video/mp4'
+    }[path.extname(file)] || 'application/octet-stream';
   } else if (url.pathname === '/video.mp4') {
     content = fs.readFileSync(fixture);
     contentType = 'video/mp4';
