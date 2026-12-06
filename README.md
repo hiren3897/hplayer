@@ -74,6 +74,9 @@ their initial playback, playlist switching and subtitle track registration.
 Initial playback alone does not validate every feature. Examples marked as
 requiring setup use external media, services or devices. Live, DRM, Cast and
 device-specific functionality still need dedicated end-to-end validation.
+The screenshot example tests PNG capture in Chromium using local clear video.
+Cross-origin capture requires CORS, and protected content may be unavailable
+to the canvas or appear blank.
 
 The demo's playground lets you switch between local samples or load a public
 HTTPS media URL and copy the last successfully loaded configuration. Media is
