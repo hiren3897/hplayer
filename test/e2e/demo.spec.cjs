@@ -123,16 +123,24 @@ test('subtitle demo loads local English and French tracks', async({ page }) => {
     .toEqual(['en', 'fr']);
 });
 
-test('screenshot demo downloads the decoded frame with keyboard and button activation', async({ page }) => {
+test('screenshot demo downloads the decoded frame through Shaka Cast proxy', async({ page }) => {
   const errors = [];
+  const logged = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  page.on('console', (message) => {
+    if (message.type() === 'error' && !message.text().includes('net::ERR_FAILED')) logged.push(message.text());
+  });
+  await page.addInitScript(() => {
+    window.chrome = window.chrome || {};
+    window.Asciidoctor = () => ({ convert: () => '' });
+  });
   await page.route('**/*', (route) => {
     if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
     return route.abort();
   });
   await page.goto('/demo/screenshot.html');
   await expect.poll(() => page.locator('video').first().evaluate((video) => video.readyState)).toBeGreaterThanOrEqual(2);
+  expect(await page.evaluate(() => hplayer.controls_.getVideo() !== hplayer.controls_.getLocalVideo())).toBe(true);
   const button = page.locator('.snapshot-button').first();
   await button.focus();
   const keyboardDownload = page.waitForEvent('download');
@@ -190,6 +198,7 @@ test('screenshot demo downloads the decoded frame with keyboard and button activ
   expect(originalImage.readUInt32BE(20)).toBe(180);
   await page.evaluate(() => window.secondSnapshotPlayer.destroy());
   expect(errors).toEqual([]);
+  expect(logged).toEqual([]);
 });
 
 test('screenshot capture failures are reported without an uncaught error', async({ page }) => {
@@ -207,9 +216,18 @@ test('screenshot capture failures are reported without an uncaught error', async
   const event = await page.evaluate(() => {
     const received = [];
     hplayer.controls_.addEventListener(HPlayer.H_PLAYER_ERROR, (error) => received.push({
-      message: error.message, name: error.object.name
+      message: error.message, name: error.object.name, cause: error.object.message
     }));
     const original = HTMLCanvasElement.prototype.toDataURL;
+    const castProxy = hplayer.controls_.getCastProxy();
+    const isCasting = castProxy.isCasting;
+    castProxy.isCasting = () => true;
+    document.querySelector('.snapshot-button').click();
+    castProxy.isCasting = isCasting;
+    const isRemotePlayback = hplayer.player_.isRemotePlayback;
+    hplayer.player_.isRemotePlayback = () => true;
+    document.querySelector('.snapshot-button').click();
+    hplayer.player_.isRemotePlayback = isRemotePlayback;
     const video = document.querySelector('video');
     Object.defineProperty(video, 'readyState', { configurable: true, value: 0 });
     document.querySelector('.snapshot-button').click();
@@ -223,8 +241,10 @@ test('screenshot capture failures are reported without an uncaught error', async
     return received;
   });
   expect(event).toEqual([
-    { message: 'Unable to capture video screenshot.', name: 'Error' },
-    { message: 'Unable to capture video screenshot.', name: 'SecurityError' }
+    { message: 'Unable to capture video screenshot.', name: 'Error', cause: 'Screenshots are unavailable during remote playback.' },
+    { message: 'Unable to capture video screenshot.', name: 'Error', cause: 'Screenshots are unavailable during remote playback.' },
+    { message: 'Unable to capture video screenshot.', name: 'Error', cause: 'A decoded video frame is required to capture a screenshot.' },
+    { message: 'Unable to capture video screenshot.', name: 'SecurityError', cause: 'Canvas is tainted' }
   ]);
   expect(logged.some((message) => message.includes('Unable to capture video screenshot'))).toBe(true);
   expect(errors).toEqual([]);

@@ -26,8 +26,9 @@ const ScreenShot = class extends shaka.ui.Element {
     this.snapButton_.appendChild(snapIcon);
     this.parent.appendChild(this.snapButton_);
 
-    if (!this.video.hasAttribute('crossorigin')) {
-      this.video.setAttribute('crossorigin', 'anonymous');
+    const localVideo = this.controls.getLocalVideo();
+    if (!localVideo.hasAttribute('crossorigin')) {
+      localVideo.setAttribute('crossorigin', 'anonymous');
     }
 
     this.canvas_ = createHTMLElement('canvas');
@@ -39,7 +40,10 @@ const ScreenShot = class extends shaka.ui.Element {
 
     this.eventManager.listen(this.snapButton_, 'click', () => {
       try {
-        this.snap(this.video);
+        if (this.controls.getCastProxy().isCasting() || this.player.isRemotePlayback()) {
+          throw new Error('Screenshots are unavailable during remote playback.');
+        }
+        this.snap(this.controls.getLocalVideo());
       } catch (error) {
         console.error('Unable to capture video screenshot:', error);
         const event = new Event(HPlayer.H_PLAYER_ERROR);

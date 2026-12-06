@@ -8,8 +8,9 @@ headers; protected content or browser restrictions may prevent capture or
 produce a blank image. The video element defaults to anonymous CORS when this
 feature is enabled, unless a `crossorigin` attribute is already set.
 A capture failure is logged and dispatched on the player controls as an
-`HPlayer.H_PLAYER_ERROR` event. The demo has been tested with clear VOD in
-Chromium; live and protected streams need separate validation.
+`HPlayer.H_PLAYER_ERROR` event. Capture is unavailable during remote playback.
+The demo has been tested with clear VOD in Chromium; live and protected streams
+need separate validation.
 
 
 == How to configure and enable this feature
