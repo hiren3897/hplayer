@@ -536,34 +536,30 @@ export default class HPlayer {
         }
 
         if (asset.drm_licence && asset.drm_licence !== "undefined") {
-            const playerConfig = this.player_.getConfiguration();
             const servers = await this.drmConfigurations_(asset);
             if (!isCurrentLoad()) {
                 return;
             }
-            playerConfig.drm.servers = servers;
-            this.player_.configure(playerConfig);
+            const existingServers = this.player_.getConfiguration().drm.servers;
+            this.player_.configure({drm: {servers: {...existingServers, ...servers}}});
         }
 
         if (asset.serverCertificate && asset.drm_licence !== "undefined") {
-            const playerConfig = this.player_.getConfiguration();
-            let fairplayCertUint8 = await this.fairplayServerCertConfig_(asset)
+            const fairplayCertUint8 = await this.fairplayServerCertConfig_(asset)
             if (!isCurrentLoad()) {
                 return;
             }
-            playerConfig.drm = {
-                advanced: {
-                    "com.apple.fps.1_0": {
-                        serverCertificate: fairplayCertUint8,
-                        'videoRobustness': ['SW_SECURE_CRYPTO'],
-                        'audioRobustness': ['SW_SECURE_CRYPTO'],
+            if (fairplayCertUint8) {
+                this.player_.configure({
+                    drm: {
+                        advanced: {
+                            "com.apple.fps.1_0": {serverCertificate: fairplayCertUint8}
+                        }
                     }
+                });
+                if (asset.drm_licence && regexTest('ezdrm', asset.drm_licence)) {
+                    applyFairplayEZDRMSettings(this.player_)
                 }
-            }
-            this.player_.configure(playerConfig);
-            // TODO: Other DRM setup to be done;
-            if (regexTest('ezdrm', asset.drm_licence)) {
-                applyFairplayEZDRMSettings(this.player_)
             }
         }
 

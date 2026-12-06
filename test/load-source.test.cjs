@@ -17,7 +17,8 @@ const mocks = {
   './const': { advancedFeatures: {}, errors: { LOAD_INTERRUPTED: 7000 } },
   './util/sharedUtils': {
     checkPlatformDrmSupport: () => true,
-    getUrlExtension: () => 'mpd'
+    getUrlExtension: () => 'mpd',
+    regexTest: (word, value) => new RegExp(word, 'i').test(value)
   },
   './qoePredictor/P1203DataCollector': { P1203DataCollector: class {} },
   './localization': { Localization: class {} },
@@ -123,6 +124,59 @@ test('a superseded DRM setup cannot reconfigure or load its old source', async()
   drm.resolve({ 'com.example': 'license' });
   await firstLoad;
   assert.deepEqual(sources, ['second.mpd']);
+  assert.equal(configurations.length, 0);
+});
+
+test('FairPlay certificate setup preserves license servers and other DRM settings', async() => {
+  const context = playerContext(async() => {});
+  const configurations = [];
+  context.player_.getConfiguration = () => ({ drm: { servers: { 'com.widevine.alpha': 'other-license' } } });
+  context.player_.configure = (config) => configurations.push(config);
+  context.drmConfigurations_ = async() => ({ 'com.apple.fps.1_0': 'fairplay-license' });
+  context.fairplayServerCertConfig_ = async() => new Uint8Array([1, 2, 3]);
+  await HPlayer.prototype.loadSource_.call(context, {
+    source: 'stream.m3u8', drm_licence: 'fairplay-license', serverCertificate: 'certificate'
+  });
+  assert.equal(configurations[0].drm.servers['com.widevine.alpha'], 'other-license');
+  assert.equal(configurations[0].drm.servers['com.apple.fps.1_0'], 'fairplay-license');
+  assert.deepEqual(Array.from(configurations[1].drm.advanced['com.apple.fps.1_0'].serverCertificate), [1, 2, 3]);
+  assert.equal(configurations[1].drm.servers, undefined);
+  assert.equal(configurations[1].drm.advanced['com.apple.fps.1_0'].videoRobustness, undefined);
+  assert.equal(context.events[0].type, HPlayer.ASSET_LOADED);
+});
+
+test('a non-FairPlay browser ignores the legacy certificate without altering DRM', async() => {
+  const context = playerContext(async() => {});
+  const configurations = [];
+  context.player_.configure = (config) => configurations.push(config);
+  context.fairplayServerCertConfig_ = async() => undefined;
+  await HPlayer.prototype.loadSource_.call(context, { source: 'video.mpd', serverCertificate: 'certificate' });
+  assert.equal(configurations.length, 0);
+  assert.equal(context.events[0].type, HPlayer.ASSET_LOADED);
+});
+
+test('failed or superseded FairPlay certificate setup never loads or reconfigures the old source', async() => {
+  const context = playerContext(async() => { throw new Error('unexpected load'); });
+  const configurations = [];
+  context.player_.configure = (config) => configurations.push(config);
+  context.fairplayServerCertConfig_ = async() => { throw new Error('certificate failed'); };
+  await assert.rejects(HPlayer.prototype.loadSource_.call(context, {
+    source: 'stream.m3u8', serverCertificate: 'certificate'
+  }), /certificate failed/);
+  assert.equal(configurations.length, 0);
+  assert.equal(context.events.length, 0);
+
+  const pendingCertificate = deferred();
+  const loaded = [];
+  const concurrent = playerContext(async(source) => loaded.push(source));
+  concurrent.player_.configure = (config) => configurations.push(config);
+  concurrent.fairplayServerCertConfig_ = () => pendingCertificate.promise;
+  const first = HPlayer.prototype.loadSource_.call(concurrent, { source: 'old.m3u8', serverCertificate: 'cert' });
+  await Promise.resolve();
+  await HPlayer.prototype.loadSource_.call(concurrent, { source: 'new.m3u8' });
+  pendingCertificate.resolve(new Uint8Array([1]));
+  await first;
+  assert.deepEqual(loaded, ['new.m3u8']);
   assert.equal(configurations.length, 0);
 });
 

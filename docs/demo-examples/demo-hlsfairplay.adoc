@@ -1,53 +1,34 @@
-= Demo HLSFairPlay player setup
+= FairPlay integration
 
-- If you are setting up a player for *MacOS* Apple devices that use Safari as a browser then you must set up the DRM license and serverCertificate url to set up the player running perfectly.
+FairPlay requires compatible Apple hardware and browser, protected HLS content,
+a certificate, and a license service. A provider may require additional
+initialization-data or license request and response transforms.
 
-== Tutorial1
+For modern EME, configure Shaka explicitly through HPlayer:
 
-[source, javascript]
+[source,javascript]
 ----
-const videoContainer = document.querySelector('.h_player-container')
-const video = document.querySelector('.h_player-player');
-const options = {
-                  basic: {
-                    source: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-                    drm_licence: "http:/drm/license",
-                    serverCertificate: "http:/serverCertificate.cer"
-                  },
-                };
-
-const hplayer = new HPlayer(video,videoContainer, options);
-hplayer.init_();
-
-
+const player = new HPlayer(video, container, {
+  basic: { source: 'https://example.com/protected.m3u8' },
+  player_configurations: {
+    drm: {
+      servers: { 'com.apple.fps': 'https://example.com/license' },
+      advanced: {
+        'com.apple.fps': {
+          serverCertificateUri: 'https://example.com/certificate'
+        }
+      }
+    }
+  }
+});
+await player.init_();
 ----
-[NOTE]
-As soon as the player recognise the serverCertificate it will convert the server certificate to Uint8Array cert and configure it with the player to play the safe content on apple device.
 
-== Tutorial2
+The legacy `basic.drm_licence` and `basic.serverCertificate` options select
+`com.apple.fps.1_0` for iOS Safari and fetch the certificate. Legacy EME can
+require Shaka's Apple MediaKeys polyfill and provider-specific transforms.
+The automatic setup is not a capability probe.
 
-[source, javascript]
-----
-const videoContainer = document.querySelector('.h_player-container')
-const video = document.querySelector('.h_player-player');
-const options = {
-                  basic: {
-                    source: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-                    drm_licence: "http:/drm/license",
-                  },
-                  player_configurations: {
-                    drm: {
-                        advanced: {
-                                serverCertificateUri: "https://your/serverCert.cer"
-                            }
-                        }
-                    }
-                },
-
-              };
-
-const hplayer = new HPlayer(video,videoContainer, options);
-hplayer.init_();
-
-
-----
+See the link:https://shaka-project.github.io/shaka-player/docs/api/tutorial-fairplay.html[Shaka FairPlay guide]
+and your provider's documentation. These configurations have not been
+validated against a real FairPlay service on Apple devices.

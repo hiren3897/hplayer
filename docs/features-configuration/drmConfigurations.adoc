@@ -12,10 +12,11 @@ FairPlay requires a certificate and may require provider-specific transforms.
 HPlayer has legacy FairPlay certificate and EZDRM code, but this path has not
 been validated on Safari; use explicit Shaka configuration and test with your
 provider and target devices before relying on it.
-The legacy browser-based DRM selector can classify iOS Safari as plain HLS,
-and its certificate path assumes legacy FairPlay configuration and applies
-Widevine-style robustness values. Do not treat this automatic path as verified
-FairPlay support.
+The legacy browser-based DRM selector identifies iOS Safari as FairPlay, and
+the basic certificate option configures the legacy `com.apple.fps.1_0` key
+system without changing other DRM settings. This is not a capability probe or
+proof that a particular iOS device or provider supports playback. Use explicit
+Shaka configuration for modern FairPlay and provider-specific requirements.
 
 
 == Two way DRM configuration in HPlayer.
