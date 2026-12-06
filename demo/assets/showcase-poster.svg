@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#12192f"/>
+      <stop offset="1" stop-color="#090a15"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x2="1" y2="1">
+      <stop stop-color="#42dce6"/>
+      <stop offset=".48" stop-color="#527ff5"/>
+      <stop offset="1" stop-color="#a464f4"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#4057a6" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#10121f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#background)"/>
+  <ellipse cx="820" cy="340" rx="550" ry="410" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#ribbon)">
+    <ellipse cx="850" cy="365" rx="390" ry="230" transform="rotate(-25 850 365)" stroke-width="2" opacity=".28"/>
+    <ellipse cx="850" cy="365" rx="300" ry="170" transform="rotate(32 850 365)" stroke-width="2" opacity=".34"/>
+    <path d="M624 433c-22-132 92-264 226-233 119 28 93 180-13 225-111 48-86-115 40-138 116-21 190 44 179 143" stroke-width="58" stroke-linecap="round" opacity=".85"/>
+  </g>
+  <g font-family="Arial, sans-serif">
+    <text x="74" y="106" fill="#6fe0ed" font-size="18" font-weight="700" letter-spacing="5">HPLAYER / PARENOX</text>
+    <text x="74" y="565" fill="#f5f7ff" font-size="48" font-weight="700">A better view of video.</text>
+    <text x="76" y="608" fill="#a8b3cc" font-size="21">Press play to explore the test pattern.</text>
+  </g>
+</svg>

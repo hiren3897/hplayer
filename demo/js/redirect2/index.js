@@ -1,6 +1,6 @@
 const options = {
   basic: {
-    source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4'
+    source: 'assets/demo-alt.mp4'
   },
   ui_configuration: {
     controlPanelElements: [
@@ -18,9 +18,9 @@ const options = {
       visible: true,
       data: {
         auto_second: 10,
-        title: 'Big Buck Bunny',
+        title: 'Test pattern',
         url: 'redirect.html',
-        thumbnail: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg'
+        thumbnail: 'assets/demo-poster.jpg'
       }
     }
   ]

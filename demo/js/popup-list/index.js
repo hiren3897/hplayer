@@ -1,7 +1,7 @@
 const options = {
   basic: {
-    source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-    poster: 'https://picsum.photos/640/360'
+    source: 'assets/demo.mp4',
+    poster: 'assets/demo-poster.jpg'
   },
   advanced_features: [
     {
