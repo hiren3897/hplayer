@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Playground | HPlayer lab</title>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/guide.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="lab-header">
+    <a class="lab-brand" href="./index.html"><span>H.</span> HPLAYER <small>BY PARENOX</small></a>
+    <nav aria-label="Lab navigation">
+        <a href="./index.html#examples">Examples</a>
+        <a aria-current="page" href="./playground.html">Playground</a>
+        <a href="https://github.com/hiren3897/hplayer">GitHub ↗</a>
+    </nav>
+    <a class="back-link" href="./index.html">← Back to lab</a>
+</header>
+<main id="main" class="playground-layout">
+    <div class="playground-heading">
+        <p class="lab-eyebrow">HPLAYER LAB / PLAYGROUND</p>
+        <h1>Make it yours<span>.</span></h1>
+        <p>Try a source, see it play, and take the configuration with you.</p>
+    </div>
+    <section class="workbench" aria-label="Player playground">
+        <div class="workbench-preview">
+            <div class="preview-frame">
+                <div class="preview-label"><span>● PLAYER PREVIEW</span><span>HPLAYER / SHAKA</span></div>
+                <div id="playground-player" class="video-container">
+                    <video id="playground-video" playsinline aria-label="Playground video"></video>
+                </div>
+            </div>
+            <div class="status-bar"><span class="status-dot"></span><span id="playground-status" role="status">Initializing player…</span></div>
+            <p class="preview-note">Your URL is loaded directly by your browser. Use media you have permission to access. Cross-origin streams need CORS; DRM and special authentication are not configured here.</p>
+        </div>
+        <div class="workbench-config">
+            <p class="lab-eyebrow">01 / CONFIGURE</p>
+            <h2>Bring your own stream.</h2>
+            <form id="playground-form">
+                <label for="source-preset">Source</label>
+                <select id="source-preset">
+                    <option value="assets/demo.mp4">Local test pattern</option>
+                    <option value="assets/demo-alt.mp4">Alternate test pattern</option>
+                    <option value="custom">Custom URL</option>
+                </select>
+                <div id="custom-source-field" hidden>
+                    <label for="custom-source">HTTPS media URL</label>
+                    <input id="custom-source" type="url" placeholder="https://example.com/stream.mpd">
+                </div>
+                <button class="lab-button" id="load-source" type="submit" disabled>Load source <span>↗</span></button>
+            </form>
+            <p class="guide-hint">The preview does not save or share your input. Avoid URLs containing secrets.</p>
+        </div>
+    </section>
+    <section class="playground-code" aria-labelledby="code-title">
+        <div><p class="lab-eyebrow">02 / BUILD</p><h2 id="code-title">Take the next step.</h2>
+            <p>The snippet reflects the last source that loaded successfully.</p>
+        </div>
+        <div>
+            <div class="code-heading"><span>HPLAYER CONFIGURATION / JAVASCRIPT</span><button type="button" class="copy-code" data-copy-target="playground-code">Copy code</button></div>
+            <pre class="code-block"><code id="playground-code">Loading configuration…</code></pre>
+            <a class="text-link" href="./basic-usage.html">See the complete integration guide ↗</a>
+        </div>
+    </section>
+</main>
+<script src="js/HPlayer.bundle.js"></script>
+<script src="js/playground.js"></script>
+<script src="js/guide.js"></script>
+</body>
+</html>

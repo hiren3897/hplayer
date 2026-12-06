@@ -259,6 +259,11 @@ module.exports = {
       filename: 'index.html',
       template: 'demo/index.html'
     }),
+    new HtmlWebpackPlugin({
+      filename: 'playground.html',
+      template: 'demo/playground.html',
+      inject: false
+    }),
     new ESLintPlugin({
       extensions: ['**/*js'],
       exclude: ['/node_modules/'],
