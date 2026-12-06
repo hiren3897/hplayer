@@ -8,6 +8,145 @@ test.beforeEach(async({ page }) => {
   await page.goto('/');
 });
 
+test('subtitle track registration reports failures and continues with remaining tracks', async({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const result = await page.evaluate(async() => {
+    const host = document.createElement('div');
+    const video = document.createElement('video');
+    host.appendChild(video);
+    document.body.appendChild(host);
+    const player = new HPlayer(video, host, {
+      basic: { source: '/video.mp4' },
+      advanced_features: [{ name: 'subtitles', visible: true, data: [
+        { url: '/missing.vtt', language: 'en', mimeType: 'text/vtt' },
+        { url: '/captions.vtt', language: 'fr', mimeType: 'text/vtt' }
+      ] }]
+    });
+    const registered = [];
+    const received = [];
+    let finishRegistration;
+    const registrationDone = new Promise((resolve) => { finishRegistration = resolve; });
+    player.controls_.addEventListener(HPlayer.H_PLAYER_ERROR, (event) => {
+      received.push({ message: event.message, cause: event.object?.message });
+    });
+    player.player_.addTextTrackAsync = async(url) => {
+      registered.push(url);
+      if (url === '/missing.vtt') throw new Error('registration failed');
+      finishRegistration();
+    };
+    try {
+      await player.init_();
+      await registrationDone;
+      return { registered, received };
+    } finally {
+      await player.destroy();
+      host.remove();
+    }
+  });
+  expect(result.registered).toEqual(['/missing.vtt', '/captions.vtt']);
+  expect(result.received).toEqual([{ message: 'Unable to load subtitle track.', cause: 'registration failed' }]);
+  expect(pageErrors).toEqual([]);
+});
+
+test('destroying a player stops pending subtitle registration without stale errors', async({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const result = await page.evaluate(async() => {
+    const host = document.createElement('div');
+    const video = document.createElement('video');
+    host.appendChild(video);
+    document.body.appendChild(host);
+    const player = new HPlayer(video, host, {
+      basic: { source: '/video.mp4' },
+      advanced_features: [{ name: 'subtitles', visible: true, data: [
+        { url: '/first.vtt', language: 'en', mimeType: 'text/vtt' },
+        { url: '/second.vtt', language: 'fr', mimeType: 'text/vtt' }
+      ] }]
+    });
+    const registered = [];
+    const errors = [];
+    let start;
+    let rejectRegistration;
+    const started = new Promise((resolve) => { start = resolve; });
+    const pending = new Promise((resolve, reject) => { rejectRegistration = reject; });
+    player.controls_.addEventListener(HPlayer.H_PLAYER_ERROR, (event) => errors.push(event.message));
+    player.player_.addTextTrackAsync = (url) => {
+      registered.push(url);
+      start();
+      return pending;
+    };
+    await player.init_();
+    await started;
+    await player.destroy();
+    rejectRegistration(new Error('registration interrupted'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    host.remove();
+    return { registered, errors };
+  });
+  expect(result.registered).toEqual(['/first.vtt']);
+  expect(result.errors).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+
+for (const outcome of ['resolves', 'rejects']) {
+test(`switching sources ignores an old subtitle registration that ${outcome}`, async({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const result = await page.evaluate(async(outcome) => {
+    const host = document.createElement('div');
+    const video = document.createElement('video');
+    host.appendChild(video);
+    document.body.appendChild(host);
+    const subtitles = (urls) => [{ name: 'subtitles', visible: true, data: urls.map((url) => ({
+      url, language: 'en', mimeType: 'text/vtt'
+    })) }];
+    const player = new HPlayer(video, host, {
+      basic: { source: '/video.mp4' },
+      advanced_features: subtitles(['/old-first.vtt', '/old-second.vtt'])
+    });
+    const registered = [];
+    const errors = [];
+    let start;
+    let finishNewTrack;
+    let resolveOldTrack;
+    let rejectOldTrack;
+    const started = new Promise((resolve) => { start = resolve; });
+    const newTrackRegistered = new Promise((resolve) => { finishNewTrack = resolve; });
+    const oldTrack = new Promise((resolve, reject) => { resolveOldTrack = resolve; rejectOldTrack = reject; });
+    player.controls_.addEventListener(HPlayer.H_PLAYER_ERROR, (event) => errors.push(event.message));
+    player.player_.addTextTrackAsync = (url) => {
+      registered.push(url);
+      if (url === '/old-first.vtt') {
+        start();
+        return oldTrack;
+      }
+      finishNewTrack();
+      return Promise.resolve();
+    };
+    try {
+      await player.init_();
+      await started;
+      await player.loadAssets_({
+        basic: { source: '/video.mp4?new' },
+        advanced_features: subtitles(['/new.vtt'])
+      });
+      await newTrackRegistered;
+      if (outcome === 'rejects') rejectOldTrack(new Error('old registration interrupted'));
+      else resolveOldTrack();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return { registered, errors };
+    } finally {
+      await player.destroy();
+      host.remove();
+    }
+  }, outcome);
+  expect(result.registered).toEqual(['/old-first.vtt', '/new.vtt']);
+  expect(result.errors).toEqual([]);
+  expect(pageErrors).toEqual([]);
+});
+}
+
 test('loads and plays a local video, then destroys the player', async({ page }) => {
   const result = await page.evaluate(async() => {
     const host = document.createElement('div');

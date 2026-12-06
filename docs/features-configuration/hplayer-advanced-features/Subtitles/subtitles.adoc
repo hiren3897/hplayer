@@ -7,6 +7,11 @@ It accepts a WebVtt *.vtt* file.
 
 Use the overflow menu to select a subtitles track
 
+If registering a track fails, HPlayer logs the failure and dispatches
+`HPlayer.H_PLAYER_ERROR` on the player controls; it then attempts the
+remaining tracks. Shaka may fetch the actual subtitle file later, when the
+track is selected, and reports playback or network errors separately.
+
 == How to configure and enable this feature
 
 [source,javascript]
