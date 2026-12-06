@@ -70,7 +70,8 @@ ffmpeg -i demo/assets/demo.mp4 -frames:v 1 -q:v 3 demo/assets/demo-poster.jpg
 
 The demo home page includes an interactive preview and searchable example
 library. Many VOD examples use the local samples; the browser suite checks
-their initial playback, playlist switching and subtitle track registration.
+their initial playback, playlist switching, chapter navigation, custom-button
+notifications, and subtitle language selection and rendering.
 Initial playback alone does not validate every feature. Examples marked as
 requiring setup use external media, services or devices. Live, DRM, Cast and
 device-specific functionality still need dedicated end-to-end validation.

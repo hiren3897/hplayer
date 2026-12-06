@@ -123,6 +123,75 @@ test('subtitle demo loads local English and French tracks', async({ page }) => {
     .toEqual(['en', 'fr']);
 });
 
+test('subtitle demo switches languages through the player menu and renders captions', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/subtitles.html');
+  await expect.poll(() => page.evaluate(() => hplayer.player_.getTextTracks().length)).toBe(2);
+  const video = page.locator('video').first();
+  await video.evaluate(async(element) => {
+    element.muted = true;
+    await element.play();
+    element.pause();
+    element.currentTime = 1;
+  });
+  await page.getByRole('button', { name: 'More settings' }).click();
+  await page.getByRole('button', { name: 'Captions', exact: true }).click();
+  await page.getByRole('button', { name: 'Language', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'French' }).click();
+  await expect(page.getByText('[Mire coloree en mouvement]', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Language', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: 'English' }).click();
+  await expect(page.getByText('[Colorful test pattern in motion]', { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('custom button demo runs both callbacks and closes their notifications', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/custom-buttons.html');
+  const first = page.getByRole('button', { name: 'MyCustomButton', exact: true });
+  const second = page.getByRole('button', { name: 'MyCustomButton2', exact: true });
+  await first.focus();
+  await page.keyboard.press('Enter');
+  const firstMessage = page.getByText('Hello! From custom button', { exact: true });
+  await expect(firstMessage).toBeVisible();
+  await firstMessage.locator('..').getByRole('button', { name: 'Close Toast Notification' }).click();
+  await expect(firstMessage).toHaveCount(0);
+  await second.click();
+  await expect(page.getByText('Hello! From custom button 2', { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('chapter demo displays both markers and navigates to the next chapter', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/chapters-vod.html');
+  const video = page.locator('video').first();
+  await expect.poll(() => video.evaluate((element) => element.readyState)).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('.h_player-vod-chapter-markers > *')).toHaveCount(2);
+  await video.evaluate((element) => { element.pause(); element.currentTime = 1; });
+  await page.locator('.next-chapter-button').click();
+  await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThanOrEqual(5);
+  expect(await video.evaluate((element) => element.currentTime)).toBeLessThan(6);
+  expect(errors).toEqual([]);
+});
+
 test('share demo opens a keyboard-accessible panel and preserves full share parameters', async({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
