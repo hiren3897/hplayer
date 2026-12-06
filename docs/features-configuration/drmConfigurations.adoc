@@ -2,7 +2,20 @@
 
 DRM configuration are important and obligatory to set up if your video is DRM protected.
 
-- link:https://shaka-player-demo.appspot.com/docs/api/tutorial-drm-config.html)[How to configure DRM? - shaka player tutorial]
+- link:https://shaka-project.github.io/shaka-player/docs/api/tutorial-drm-config.html[Shaka DRM configuration]
+- link:https://shaka-project.github.io/shaka-player/docs/api/tutorial-fairplay.html[Shaka FairPlay support]
+
+The demo's DRM lab accepts your own HTTPS stream and license configuration, or
+an opt-in public Shaka Widevine test sample. It does not verify general
+provider/device compatibility.
+FairPlay requires a certificate and may require provider-specific transforms.
+HPlayer has legacy FairPlay certificate and EZDRM code, but this path has not
+been validated on Safari; use explicit Shaka configuration and test with your
+provider and target devices before relying on it.
+The legacy browser-based DRM selector can classify iOS Safari as plain HLS,
+and its certificate path assumes legacy FairPlay configuration and applies
+Widevine-style robustness values. Do not treat this automatic path as verified
+FairPlay support.
 
 
 == Two way DRM configuration in HPlayer.
@@ -51,4 +64,3 @@ hplayer.init_()
 [NOTE]
 If your video is VOD or Live secured with a DRM protection then, it is important to pass correct DRM configurations, only
 then the player will be setup perfectly and load the contents.
-

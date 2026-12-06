@@ -9,7 +9,7 @@ if (document.body.hasAttribute('data-showcase')) {
     'vod-fully-featured.html', 'live-drm.html', 'live-fully-featured.html',
     'thumbnails-track.html', 'live-chapters.html', 'small-live-button.html',
     'big-live-button.html', 'dvr-mode-button.html', 'auto-disconnect.html',
-    'custom-audio-languages.html', 'quality.html',
+    'custom-audio-languages.html', 'quality.html', 'drm-lab.html',
     'abr.html', 'player-restrictions.html', 'manage-alerts.html'
   ]);
   const investigating = new Set(['tags.html']);

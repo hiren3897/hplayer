@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DRM lab | HPlayer by Parenox</title>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/guide.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+</head>
+<body class="guide-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="lab-header">
+    <a class="lab-brand" href="./index.html"><span>H.</span> HPLAYER <small>BY PARENOX</small></a>
+    <nav aria-label="Lab navigation">
+        <a href="./index.html#examples">Examples</a>
+        <a href="./playground.html">Playground</a>
+        <a href="https://github.com/hiren3897/hplayer">GitHub ↗</a>
+    </nav>
+    <a class="back-link" href="./index.html#examples">← All examples</a>
+</header>
+<main id="main" class="journey">
+    <section class="journey-hero">
+        <p class="lab-eyebrow">HPLAYER FIELD GUIDE / CONTENT PROTECTION</p>
+        <h1>Bring your own protected stream.</h1>
+        <p class="journey-intro">Test a DRM configuration in the browser, then take the configuration into your integration.</p>
+        <p class="drm-notice"><strong>External services required.</strong> Try Shaka's public Widevine test stream or bring your own protected content. Playback depends on your browser, device, and license provider; PlayReady and FairPlay are not validated here.</p>
+    </section>
+    <section class="journey-section" aria-labelledby="drm-config-title">
+        <div class="section-marker"><span>01 / CONFIGURE</span><span>DIRECT TO YOUR PROVIDER</span></div>
+        <div class="section-heading">
+            <div><p class="lab-eyebrow">YOUR CONTENT / YOUR LICENSE</p><h2 id="drm-config-title">Connect the pieces.</h2></div>
+            <p>Use a compatible browser, your own stream, and a license service that permits browser requests. Playback depends on your DRM provider and device.</p>
+        </div>
+        <form id="drm-form" class="drm-form">
+            <div class="drm-preset">
+                <button type="button" class="copy-code" id="drm-example">Use Shaka's public Widevine sample</button>
+                <p class="guide-hint">The sample and license are hosted by third parties. Loading it sends playback and license requests to those services.</p>
+            </div>
+            <div><label for="drm-system">Key system</label>
+                <select id="drm-system">
+                    <option value="com.widevine.alpha">Widevine</option>
+                    <option value="com.microsoft.playready">PlayReady</option>
+                    <option value="com.apple.fps">FairPlay (modern EME)</option>
+                    <option value="com.apple.fps.1_0">FairPlay (legacy EME)</option>
+                </select>
+            </div>
+            <div><label for="drm-source">Protected manifest URL</label><input id="drm-source" type="url" required placeholder="https://example.com/stream.mpd"></div>
+            <div><label for="drm-license">License server URL</label><input id="drm-license" type="url" required placeholder="https://example.com/license"></div>
+            <div id="drm-certificate-field" hidden><label for="drm-certificate">FairPlay certificate URL</label><input id="drm-certificate" type="url" placeholder="https://example.com/certificate"></div>
+            <button type="submit" class="lab-button" id="drm-load">Load protected stream ↗</button>
+        </form>
+        <p class="guide-hint">Only use URLs you are authorized to access. URLs and license requests go directly from your browser to their servers; browser history, network logs, or those servers may record them. Avoid credentials and secret-bearing URLs. Authentication headers and provider-specific FairPlay transforms are not configured by this lab.</p>
+        <p id="drm-status" class="stage-status" role="status">Enter your stream and license to start.</p>
+    </section>
+    <section class="journey-section" aria-labelledby="drm-preview-title">
+        <div class="section-marker"><span>02 / EXPERIENCE</span><span>YOUR BROWSER / YOUR DEVICE</span></div>
+        <div class="section-heading"><div><p class="lab-eyebrow">PROTECTED PLAYBACK</p><h2 id="drm-preview-title">See the result.</h2></div><p>Loading a manifest is not proof of successful decryption. Press play and confirm the video advances.</p></div>
+        <div class="journey-stage">
+            <div class="stage-meta"><span>HPLAYER / SHAKA</span><span>DRM PREVIEW ●</span></div>
+            <div id="drm-player" class="video-container"><video playsinline aria-label="DRM preview video"></video></div>
+        </div>
+    </section>
+    <section class="journey-section" aria-labelledby="drm-code-title">
+        <div class="section-marker"><span>03 / INTEGRATE</span><span>CONFIGURATION</span></div>
+        <div class="section-heading"><div><p class="lab-eyebrow">STARTING POINT</p><h2 id="drm-code-title">Take the configuration.</h2></div><p>The snippet reflects the submitted URLs, not a playback guarantee. Keep private license data out of client code.</p></div>
+        <div class="code-heading"><span>HPLAYER CONFIGURATION / JAVASCRIPT</span><button type="button" class="copy-code" data-copy-target="drm-code" disabled>Copy code</button></div>
+        <pre class="code-block journey-code"><code id="drm-code">Configure a protected stream to generate a snippet.</code></pre>
+        <p class="guide-hint">FairPlay integrations can require provider-specific request, response, and init-data transforms. Consult your provider and the <a href="https://shaka-project.github.io/shaka-player/docs/api/tutorial-fairplay.html">Shaka FairPlay guide</a>.</p>
+    </section>
+</main>
+<script src="js/HPlayer.bundle.js"></script>
+<script src="js/drm-lab.js"></script>
+<script src="js/guide.js"></script>
+</body>
+</html>

@@ -264,6 +264,11 @@ module.exports = {
       template: 'demo/playground.html',
       inject: false
     }),
+    new HtmlWebpackPlugin({
+      filename: 'drm-lab.html',
+      template: 'demo/drm-lab.html',
+      inject: false
+    }),
     new ESLintPlugin({
       extensions: ['**/*js'],
       exclude: ['/node_modules/'],

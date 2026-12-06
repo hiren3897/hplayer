@@ -65,6 +65,12 @@ h2 { margin: 0 0 15px; font-size: clamp(28px, 2.8vw, 40px); }
 .journey-form label { display: block; margin-bottom: 8px; color: #d9e0f0; font-size: 13px; font-weight: 650; }
 .journey-form input, .journey-form select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #4a536d; border-radius: 9px; background: #0a0c14; color: white; font: inherit; }
 .journey-form .lab-button { margin: 0; }
+.drm-notice { max-width: 760px; padding: 18px 20px; border-left: 3px solid #e6b958; background: #22202a; color: #e9dfc8; font-size: 14px; }
+.drm-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: #11141f; }
+.drm-preset { grid-column: 1 / -1; }
+.drm-form label { display: block; margin-bottom: 8px; color: #d9e0f0; font-size: 13px; font-weight: 650; }
+.drm-form input, .drm-form select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #4a536d; border-radius: 9px; background: #0a0c14; color: white; font: inherit; }
+.drm-form .lab-button { justify-self: start; margin: 0; }
 .journey-code { min-height: 140px; max-height: 540px; font-size: 13px; }
 .reference-drawer { margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: #11141f; }
 .reference-drawer summary { display: flex; justify-content: space-between; gap: 20px; cursor: pointer; font-weight: 700; }
@@ -108,4 +114,6 @@ h2 { margin: 0 0 15px; font-size: clamp(28px, 2.8vw, 40px); }
   .section-heading { gap: 12px; margin-top: 35px; }
   .journey-section { padding-bottom: 65px; }
   .journey-form .lab-button { width: 100%; }
+  .drm-form { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .drm-form .lab-button { width: 100%; }
 }
