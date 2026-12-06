@@ -24,7 +24,7 @@ const videoContainer = document.querySelector('.h_player-container')
 const video = document.querySelector('.h_player-player');
 const options = {
                   basic: {
-                    source: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+                    source: "assets/demo.mp4" // Replace with your own accessible video URL
                   },
                 };
 

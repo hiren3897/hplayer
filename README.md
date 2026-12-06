@@ -59,6 +59,15 @@ load, thumbnails and multi-player playlist isolation. The live fixture is not
 a real live encoder or low-latency test. DRM, Cast, Safari, Firefox and real
 mobile devices are not yet covered.
 
+The basic staging demo uses a bundled, generated test-pattern video instead of
+depending on an external sample. Regenerate it with FFmpeg using:
+
+```bash
+ffmpeg -f lavfi -i testsrc2=size=320x180:rate=15 -t 10 -c:v libx264 -pix_fmt yuv420p -movflags +faststart demo/assets/demo.mp4
+```
+
+Other demo pages may still depend on external media or services.
+
 Work on feature branches and open a PR to `staging`. GitHub Actions checks for
 high and critical dependency advisories, runs the unit tests, builds the SDK
 and demo, and runs browser tests. A successful
