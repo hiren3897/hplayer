@@ -85,6 +85,15 @@ The basic integration guide also lets you load a source and copy a matching
 starting snippet. Standard feature guides show the actual example configuration;
 their reference content and the specialized demo pages still need modernization.
 
+The DRM lab accepts a protected HTTPS manifest and license URL, and a FairPlay
+certificate URL when relevant. It also offers an opt-in public Widevine sample
+from the [Shaka tutorial](https://shaka-project.github.io/shaka-player/docs/api/tutorial-license-server-auth.html).
+It configures Shaka through HPlayer's `player_configurations` and creates a
+snippet; it does not supply credentials, authentication headers, or
+provider-specific FairPlay transforms. It is not a validation of PlayReady or
+FairPlay playback. Use non-secret test URLs and content you are authorized to
+access. Requests go directly from the browser to the media and license services.
+
 Work on feature branches and open a PR to `staging`. GitHub Actions checks for
 high and critical dependency advisories, runs the unit tests, builds the SDK
 and demo, and runs browser tests. A successful
