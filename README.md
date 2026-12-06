@@ -105,6 +105,11 @@ or another change are processed in order; an invalid configuration rejects.
 Always await `destroy()` when removing a player, and create a new instance
 instead of reusing a destroyed one.
 
+Use `player.setVideoMetaData(metadata)` to update one player's metadata.
+For the legacy document `loadmetadata` event, set `event.player` to target a
+specific instance; without it, the event still updates every player.
+`loadmetadata_success` events include the originating `event.player`.
+
 The SDK uses Shaka 5. Existing `addBigPlayButton`, `airplay`, and string DRM
 robustness options are translated for compatibility. Other Shaka-specific
 configuration changes may require updating an integration; consult the

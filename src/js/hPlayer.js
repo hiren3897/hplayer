@@ -155,7 +155,11 @@ export default class HPlayer {
         };
         this.controls_.addEventListener(HPlayer.LOAD_ASSET, this.onLoadAsset_);
 
-        this.onLoadMetadata_ = (event) => this.setVideoMetaData(event.videoMetaData);
+        this.onLoadMetadata_ = (event) => {
+            if (event.player === undefined || event.player === this) {
+                this.setVideoMetaData(event.videoMetaData);
+            }
+        };
         document.addEventListener(HPlayer.LOAD_METADATA, this.onLoadMetadata_);
 
         this.notificationService = new NotificationService(this.controls_)
@@ -1057,6 +1061,7 @@ export default class HPlayer {
         // Set video metadata success event dispatch
         const setVideoMetadataEventSuccess = new Event(HPlayer.METADATA_LOADED)
         setVideoMetadataEventSuccess.videoMetaData = videoMetaData;
+        setVideoMetadataEventSuccess.player = this;
         document.dispatchEvent(setVideoMetadataEventSuccess)
     }
 

@@ -64,6 +64,55 @@ test('packaged UMD entry exports a usable player to CommonJS consumers', async({
   expect(result.duration).toBeGreaterThan(0);
 });
 
+test('metadata updates can target one player while legacy events still broadcast', async({ page }) => {
+  const result = await page.evaluate(async() => {
+    const hosts = [document.createElement('div'), document.createElement('div')];
+    const players = hosts.map((host) => {
+      const video = document.createElement('video');
+      host.appendChild(video);
+      document.body.appendChild(host);
+      return new HPlayer(video, host, { basic: { source: '/video.mp4' } });
+    });
+    const received = [];
+    const listener = (event) => received.push({
+      player: players.indexOf(event.player),
+      name: event.videoMetaData.name
+    });
+    document.addEventListener(HPlayer.METADATA_LOADED, listener);
+    try {
+      const state = () => players.map((player) => player.videoMetadata_.name || null);
+      players[0].setVideoMetaData({ name: 'direct' });
+      const afterDirect = state();
+      const targeted = new Event(HPlayer.LOAD_METADATA);
+      targeted.player = players[1];
+      targeted.videoMetaData = { name: 'targeted' };
+      document.dispatchEvent(targeted);
+      const afterTargeted = state();
+      const missingTarget = new Event(HPlayer.LOAD_METADATA);
+      missingTarget.player = null;
+      missingTarget.videoMetaData = { name: 'invalid target' };
+      document.dispatchEvent(missingTarget);
+      const broadcast = new Event(HPlayer.LOAD_METADATA);
+      broadcast.videoMetaData = { name: 'broadcast' };
+      document.dispatchEvent(broadcast);
+      return { received, afterDirect, afterTargeted, afterBroadcast: state() };
+    } finally {
+      document.removeEventListener(HPlayer.METADATA_LOADED, listener);
+      await Promise.all(players.map((player) => player.destroy()));
+      hosts.forEach((host) => host.remove());
+    }
+  });
+  expect(result.afterDirect).toEqual(['direct', null]);
+  expect(result.afterTargeted).toEqual(['direct', 'targeted']);
+  expect(result.afterBroadcast).toEqual(['broadcast', 'broadcast']);
+  expect(result.received).toEqual([
+    { player: 0, name: 'direct' },
+    { player: 1, name: 'targeted' },
+    { player: 0, name: 'broadcast' },
+    { player: 1, name: 'broadcast' }
+  ]);
+});
+
 test('loads and plays a local DASH manifest and segments', async({ page }) => {
   const requests = [];
   page.on('request', (request) => {
