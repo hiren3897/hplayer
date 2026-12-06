@@ -12,7 +12,7 @@ if (document.body.hasAttribute('data-showcase')) {
     'custom-audio-languages.html', 'quality.html', 'drm-lab.html',
     'abr.html', 'player-restrictions.html', 'manage-alerts.html'
   ]);
-  const investigating = new Set(['tags.html']);
+  const investigating = new Set();
   const deviceRequired = new Set(['iOS-fullscreen.html', 'chromecast.html', 'airplay.html']);
 
   cards.forEach((card) => {

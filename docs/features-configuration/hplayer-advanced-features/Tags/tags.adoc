@@ -1,6 +1,9 @@
 = Tags Feature
 
-- Now mark the tags on the video player timeline with an RFC standard WebVTT.
+- Mark tags on the timeline using a WebVTT file. Cue text supplies the label;
+  WebVTT color classes such as `<c.red>Example</c>` set the marker color.
+  Plain text uses white. The VTT must be accessible to the player, including
+  any required CORS configuration.
 
 == How to configure?
 
@@ -9,7 +12,7 @@
 ----
 const hplayer = new HPlayer(video, videoContainer, {
   basic: {
-    source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+    source: 'assets/demo.mp4', // Replace with your own accessible source.
   },
   ui_configuration: {
     enableTooltips: true // important to activate the tooltips for tags in the video.
@@ -53,5 +56,4 @@ const hplayer = new HPlayer(video, videoContainer, {
 
 }
 ----
-
 
