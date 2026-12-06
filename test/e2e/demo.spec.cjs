@@ -123,6 +123,131 @@ test('subtitle demo loads local English and French tracks', async({ page }) => {
     .toEqual(['en', 'fr']);
 });
 
+test('share demo opens a keyboard-accessible panel and preserves full share parameters', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    window.Asciidoctor = () => ({ convert: () => '' });
+    window.openedShares = [];
+    window.open = (url) => {
+      window.openedShares.push(url);
+      return { focus() {} };
+    };
+  });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/share-button.html');
+  const toggle = page.locator('.share-button');
+  const panel = page.locator('.share-container');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole('button')).toHaveCount(8);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press('Enter');
+  const twitter = panel.getByRole('button', { name: 'Share on twitter' });
+  await expect(twitter).toHaveAttribute('role', 'button');
+  await twitter.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => page.evaluate(() => window.openedShares.length)).toBe(1);
+  const url = new URL(await page.evaluate(() => window.openedShares[0]));
+  expect(url.searchParams.get('text')).toContain('hello from hplayer');
+  expect(url.searchParams.get('hashtags')).toBe('IT, Telecom');
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('share menu remains usable in a small player', async({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/share-button.html');
+  await page.locator('.share-button').click();
+  const panel = page.locator('.share-container');
+  await expect(panel).toBeVisible();
+  const geometry = await panel.evaluate((element) => {
+    const panelRect = element.getBoundingClientRect();
+    const playerRect = element.closest('.shaka-video-container').getBoundingClientRect();
+    return {
+      top: panelRect.top - playerRect.top,
+      bottom: panelRect.bottom - playerRect.bottom,
+      height: element.clientHeight,
+      scrollHeight: element.scrollHeight
+    };
+  });
+  expect(geometry.top).toBeGreaterThanOrEqual(0);
+  expect(geometry.bottom).toBeLessThanOrEqual(1);
+  expect(geometry.height).toBeGreaterThan(30);
+  expect(geometry.scrollHeight).toBeGreaterThanOrEqual(geometry.height);
+});
+
+test('share widgets keep configured text intact and remain isolated across players', async({ page }) => {
+  await page.addInitScript(() => {
+    window.Asciidoctor = () => ({ convert: () => '' });
+    window.openedShares = [];
+    window.open = (url) => {
+      window.openedShares.push(url);
+      return { focus() {} };
+    };
+  });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/share-button.html');
+  await page.evaluate(async() => {
+    const host = document.createElement('div');
+    host.id = 'second-share-player';
+    const video = document.createElement('video');
+    host.appendChild(video);
+    document.body.appendChild(host);
+    window.secondSharePlayer = new HPlayer(video, host, {
+      basic: { source: '/video.mp4' },
+      advanced_features: [{
+        name: 'share', visible: true, data: { medias: [{
+          name: 'twitter',
+          contents: {
+            url: 'https://example.com/watch?a=1&b=2',
+            title: 'A "quoted" title <img src=x onerror=alert(1)>',
+            hashtags: 'one,two'
+          }
+        }] }
+      }]
+    });
+    await window.secondSharePlayer.init_();
+  });
+  const first = page.locator('#video-container');
+  const second = page.locator('#second-share-player');
+  await first.locator('.share-button').click();
+  await expect(first.locator('.share-container')).toBeVisible();
+  await expect(second.locator('.share-container')).toBeHidden();
+  await second.locator('.share-button').evaluate((button) => button.click());
+  const panel = second.locator('.share-container');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('img')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Share on twitter' }).evaluate((button) => button.click());
+  const url = new URL(await page.evaluate(() => window.openedShares[0]));
+  expect(url.searchParams.get('text')).toBe('A "quoted" title <img src=x onerror=alert(1)>:');
+  expect(url.searchParams.get('url')).toBe('https://example.com/watch?a=1&b=2');
+  expect(url.searchParams.get('hashtags')).toBe('one,two');
+  await page.evaluate(() => window.secondSharePlayer.destroy());
+  await expect(second.locator('.share-container')).toHaveCount(0);
+  await expect(first.locator('.share-container')).toBeVisible();
+});
+
 for (const example of [
   { name: 'forward-button', button: '.forward-button', setting: 'forwardSeconds', start: 2, expected: 5, edge: 9, boundary: 10 },
   { name: 'backward-button', button: '.backward-button', setting: 'backwardSeconds', start: 7, expected: 4, edge: 1, boundary: 0 }

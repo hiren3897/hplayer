@@ -2,6 +2,12 @@
 
 This feature is used to share you player URL on several social media platforms.
 
+Open the share menu with the button, then choose a service. Services open an
+external page or application; nothing is posted automatically. The share menu
+supports keyboard activation and Escape to close. Share metadata and URLs are
+sent to the selected service; the underlying share widget may also contact
+services to retrieve counters. Avoid including private information.
+
 You can share it on following social medias:
 
 * Facebook
@@ -259,5 +265,3 @@ hplayer.init_();
   pointer-events: none; /* NO */
 }
 ----
-
-
