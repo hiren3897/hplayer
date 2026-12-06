@@ -1,8 +1,8 @@
 const options = {
   basic: {
-    source: 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+    source: 'assets/demo.mp4',
     chaptersData: {
-      url: 'assets/text-track-en.vtt',
+      url: 'assets/demo-chapters.vtt',
       lang: 'en'
     }
   },

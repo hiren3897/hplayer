@@ -1,7 +1,7 @@
 const options = {
   basic: {
     source: 'https://livesim.dashif.org/livesim/testpic_2s/Manifest.mpd',
-    poster: 'https://alchetron.com/cdn/big-buck-bunny-6636a6ca-0538-4211-a422-2b82ba76d7e-resize-750.jpeg'
+    poster: 'assets/demo-poster.jpg'
     // drm_licence: "http:/drm/license" // First method <1>
   },
   player_configurations: {
@@ -58,8 +58,8 @@ const options = {
         channels: [
           {
             name: 'C1',
-            source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-            logo: 'https://picsum.photos/640/360'
+            source: 'assets/demo.mp4',
+            logo: 'assets/demo-poster.jpg'
           },
           {
             name: 'C2',

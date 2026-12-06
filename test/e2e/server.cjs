@@ -99,6 +99,8 @@ const server = http.createServer((request, response) => {
       '.html': 'text/html; charset=utf-8',
       '.js': 'text/javascript',
       '.css': 'text/css',
+      '.vtt': 'text/vtt',
+      '.svg': 'image/svg+xml',
       '.mp4': 'video/mp4'
     }[path.extname(file)] || 'application/octet-stream';
   } else if (url.pathname === '/video.mp4') {
@@ -133,7 +135,29 @@ const server = http.createServer((request, response) => {
     response.writeHead(404).end('Not found');
     return;
   }
-  response.writeHead(200, { 'Content-Type': contentType, 'Content-Length': content.length, 'Cache-Control': 'no-store' });
+  if (contentType === 'video/mp4' && request.headers.range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range);
+    if (!match || (!match[1] && !match[2])) {
+      response.writeHead(416, { 'Content-Range': `bytes */${content.length}` }).end();
+      return;
+    }
+    const start = match[1] ? Number(match[1]) : Math.max(0, content.length - Number(match[2]));
+    const end = match[1] && match[2] ? Math.min(Number(match[2]), content.length - 1) : content.length - 1;
+    if (start >= content.length || end < start) {
+      response.writeHead(416, { 'Content-Range': `bytes */${content.length}` }).end();
+      return;
+    }
+    response.writeHead(206, {
+      'Content-Type': contentType,
+      'Content-Length': end - start + 1,
+      'Content-Range': `bytes ${start}-${end}/${content.length}`,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'no-store'
+    });
+    response.end(content.subarray(start, end + 1));
+    return;
+  }
+  response.writeHead(200, { 'Content-Type': contentType, 'Content-Length': content.length, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' });
   response.end(content);
 });
 

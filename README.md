@@ -64,9 +64,17 @@ depending on an external sample. Regenerate it with FFmpeg using:
 
 ```bash
 ffmpeg -f lavfi -i testsrc2=size=320x180:rate=15 -t 10 -c:v libx264 -pix_fmt yuv420p -movflags +faststart demo/assets/demo.mp4
+ffmpeg -i demo/assets/demo.mp4 -vf 'hue=h=180' -c:v libx264 -pix_fmt yuv420p -movflags +faststart demo/assets/demo-alt.mp4
+ffmpeg -i demo/assets/demo.mp4 -frames:v 1 -q:v 3 demo/assets/demo-poster.jpg
 ```
 
-Other demo pages may still depend on external media or services.
+The demo home page includes an interactive preview and searchable example
+library. Many VOD examples use the local samples; the browser suite checks
+their initial playback, playlist switching and subtitle track registration.
+Initial playback alone does not validate every feature. Examples marked as
+requiring setup use external media, services or devices; the tags example is
+under investigation. Live, DRM, Cast and device-specific functionality still
+need dedicated end-to-end validation.
 
 Work on feature branches and open a PR to `staging`. GitHub Actions checks for
 high and critical dependency advisories, runs the unit tests, builds the SDK

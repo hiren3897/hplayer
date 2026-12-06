@@ -1,6 +1,6 @@
 const options = {
   basic: {
-    source: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8'
+    source: 'assets/demo.mp4'
   },
   // Below is an example, everything is optional
   ui_configuration: {
@@ -22,12 +22,5 @@ const options = {
       'cast',
       'playback_rate'
     ]
-  },
-  player_configurations: {
-    manifest: {
-      hls: {
-        useFullSegmentsForStartTime: true
-      }
-    }
   }
 };

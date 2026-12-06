@@ -1,6 +1,6 @@
 const options = {
   basic: {
-    source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+    source: 'assets/demo.mp4',
   },
   player_configurations: {
     drm: {
@@ -31,12 +31,12 @@ const options = {
       visible: true,
       data: [
         {
-          url: 'assets/text-track-en.vtt',
+          url: 'assets/demo-captions-en.vtt',
           language: 'en',
           mimeType: 'text/vtt',
         },
         {
-          url: 'assets/text-track-fr.vtt',
+          url: 'assets/demo-captions-fr.vtt',
           language: 'fr',
           mimeType: 'text/vtt',
         }

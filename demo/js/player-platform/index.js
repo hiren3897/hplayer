@@ -1,6 +1,6 @@
 const options = {
   basic: {
-    poster: 'https://picsum.photos/640/360',
+    poster: 'assets/demo-poster.jpg',
     videoId: 'playerPlatform:20210901_33951609_00000HR',
   },
   h_player_configurations: {

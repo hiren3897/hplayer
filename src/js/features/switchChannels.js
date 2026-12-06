@@ -57,20 +57,21 @@ const SwitchChannel = class extends shaka.ui.Element {
     const channelsList = this.channelList_.children;
     for (const channel of channelsList) {
       this.eventManager.listen(channel, 'click', async(e) => {
-        const asset = {
-          source: channel.getAttribute('data-source') ?? undefined,
-          livePlugin: channel.getAttribute('data-livePlugin') ?? undefined,
-          drmProtected: channel.getAttribute('data-drmProtected') ?? undefined,
-          availableFormats: channel.getAttribute('data-availableFormats') ?? undefined,
-          drm_licence: channel.getAttribute('data-drmLicence') ?? undefined,
-          serverCertificate: channel.getAttribute('data-serverCertificate') ?? undefined,
+        const attribute = (name) => {
+          const value = channel.getAttribute(name);
+          return value === null || value === 'undefined' ? undefined : value;
         };
-        // eslint-disable-next-line no-mixed-operators
-        if (asset.livePlugin && asset.drmProtected && asset.availableFormats !== 'undefined' || undefined) {
-          asset.livePlugin = true;
-          asset.drmProtected = asset.drmProtected.includes('true');
-          asset.availableFormats = asset.availableFormats.split(',');
-        }
+        const livePlugin = attribute('data-livePlugin');
+        const drmProtected = attribute('data-drmProtected');
+        const availableFormats = attribute('data-availableFormats');
+        const asset = {
+          source: attribute('data-source'),
+          livePlugin: livePlugin === undefined ? undefined : livePlugin === 'true',
+          drmProtected: drmProtected === undefined ? undefined : drmProtected === 'true',
+          availableFormats: availableFormats?.split(','),
+          drm_licence: attribute('data-drmLicence'),
+          serverCertificate: attribute('data-serverCertificate'),
+        };
         if (this.switchChannelConfig_.ui === 'circle') {
           document.querySelectorAll('.h_player-dropdown_menu-1 > *')?.forEach(e => e.classList.remove('switch-channel-active-circle'));
           e?.target.classList.add('switch-channel-active-circle');
@@ -95,23 +96,31 @@ const SwitchChannel = class extends shaka.ui.Element {
    * @param {!Object<JSON>} channelLists - includes the list of video channels url, thumbnails, time and other relevant information's.
    */
   renderChannelList(channelLists) {
-    // Using Mock Template
     for (const [i, data] of channelLists.entries()) {
-      const html = `
-            <div class="right-${i + 1}" 
-            data-channel-id=${data.name ?? undefined}
-            data-source=${data.source ?? undefined} 
-            data-livePlugin=${data.livePlugin ?? undefined} 
-            data-drmProtected=${data.drmProtected ?? undefined} 
-            data-availableFormats=${data.availableFormats ?? undefined} 
-            data-drmLicence=${data.drm_licence ?? undefined} 
-            data-serverCertificate=${data.serverCertificate ?? undefined} 
-            aria-label=${data.name ?? undefined}
-            title=${data.name ?? undefined}
-            style="background-image: url(${data.logo})"></div>
-        `;
-      this.channelList_.insertAdjacentHTML('beforeend', html);
+      const channel = this.createChannel_(data);
+      channel.classList.add(`right-${i + 1}`);
+      if (data.name != null) channel.setAttribute('aria-label', data.name);
+      if (data.logo) channel.style.backgroundImage = `url(${JSON.stringify(data.logo)})`;
+      this.channelList_.appendChild(channel);
     }
+  }
+
+  createChannel_(data) {
+    const channel = createHTMLElement('div');
+    const attributes = {
+      'data-channel-id': data.name,
+      'data-source': data.source,
+      'data-livePlugin': data.livePlugin,
+      'data-drmProtected': data.drmProtected,
+      'data-availableFormats': data.availableFormats,
+      'data-drmLicence': data.drm_licence,
+      'data-serverCertificate': data.serverCertificate,
+      title: data.name
+    };
+    for (const [name, value] of Object.entries(attributes)) {
+      if (value != null) channel.setAttribute(name, String(value));
+    }
+    return channel;
   }
 
   renderDropDownLayout2(channels) {
@@ -126,19 +135,11 @@ const SwitchChannel = class extends shaka.ui.Element {
     this.channelList_.classList.add('h_player-dropdown-content');
     this.channelList_.id = 'h_player-dropdown-content';
 
-    for (const [i, data] of channels.entries()) {
-      const html = `
-            <div class="h_player-dropdown-items"
-            data-channel-id=${data.name ?? undefined}
-            data-source=${data.source ?? undefined}
-            data-livePlugin=${data.livePlugin ?? undefined} 
-            data-drmProtected=${data.drmProtected ?? undefined} 
-            data-availableFormats=${data.availableFormats ?? undefined}
-            data-drmLicence=${data?.drm_licence ? data?.drm_licence : undefined} 
-            data-serverCertificate=${data?.serverCertificate ?? undefined} 
-            title=${data.name ?? undefined}>${data.name}</div>
-        `;
-      this.channelList_.insertAdjacentHTML('beforeend', html);
+    for (const data of channels) {
+      const channel = this.createChannel_(data);
+      channel.classList.add('h_player-dropdown-items');
+      channel.textContent = data.name ?? '';
+      this.channelList_.appendChild(channel);
     }
   }
 

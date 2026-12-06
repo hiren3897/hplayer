@@ -113,6 +113,49 @@ test('metadata updates can target one player while legacy events still broadcast
   ]);
 });
 
+test('channel labels and sources are rendered as data in both layouts', async({ page }) => {
+  const result = await page.evaluate(async() => {
+    const name = 'Channel "A" <img src=x onerror=alert(1)>';
+    const source = '/video.mp4?label=a&other=b';
+    const players = [];
+    try {
+      for (const ui of ['list', 'circle']) {
+        const host = document.createElement('div');
+        const video = document.createElement('video');
+        host.appendChild(video);
+        document.body.appendChild(host);
+        const player = new HPlayer(video, host, {
+          basic: { source: '/video.mp4' },
+          advanced_features: [{
+            name: 'switch_channels', visible: true,
+            data: { ui, channels: [{ name, source, logo: '/image.png' }] }
+          }]
+        });
+        players.push({ player, host });
+        await player.init_();
+      }
+      return players.map(({ host }) => {
+        const channel = host.querySelector('[data-channel-id]');
+        return {
+          name: channel.getAttribute('data-channel-id'),
+          title: channel.getAttribute('title'),
+          source: channel.getAttribute('data-source'),
+          htmlImages: channel.querySelectorAll('img').length
+        };
+      });
+    } finally {
+      await Promise.all(players.map(({ player }) => player.destroy()));
+      players.forEach(({ host }) => host.remove());
+    }
+  });
+  expect(result).toEqual(Array(2).fill({
+    name: 'Channel "A" <img src=x onerror=alert(1)>',
+    title: 'Channel "A" <img src=x onerror=alert(1)>',
+    source: '/video.mp4?label=a&other=b',
+    htmlImages: 0
+  }));
+});
+
 test('loads and plays a local DASH manifest and segments', async({ page }) => {
   const requests = [];
   page.on('request', (request) => {

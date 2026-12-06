@@ -1,13 +1,10 @@
 const options = {
   basic: {
-    source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-    poster: 'https://alchetron.com/cdn/big-buck-bunny-6636a6ca-0538-4211-a422-2b82ba76d7e-resize-750.jpeg'
+    source: 'assets/demo.mp4',
+    poster: 'assets/demo-poster.jpg'
   },
   ui_configuration: {
-    controlPanelElements: [
-      'play_pause',
-      'mute'
-    ]
+    controlPanelElements: ['play_pause', 'mute']
   },
   advanced_features: [
     {
@@ -16,42 +13,8 @@ const options = {
       data: {
         ui: 'list',
         channels: [
-          {
-            name: 'C1 hgfdsasdfghjkl',
-            url: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8',
-            drmUrl: 'https://drmUrltothisvideo.com/csdkslsd',
-            logo: 'https://picsum.photos/640/360'
-          },
-          {
-            name: 'C2',
-            url: 'https://cph-p2p-msl.akamaized.net/hls/live/2000341/test/master.m3u8',
-            drmUrl: 'https://drmUrltothisvideo.com/csdkslsd',
-            logo: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ElephantsDream.jpg'
-          },
-          {
-            name: 'C3',
-            url: 'https://livesim.dashif.org/livesim/chunkdur_1/ato_7/testpic4_8s/Manifest300.mpd',
-            drmUrl: 'https://drmUrltothisvideo.com/csdkslsd',
-            logo: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerMeltdowns.jpg'
-          },
-          {
-            name: 'C4',
-            url: 'https://livesim.dashif.org/livesim/chunkdur_1/ato_7/testpic4_8s/Manifest300.mpd',
-            drmUrl: 'https://drmUrltothisvideo.com/csdkslsd',
-            logo: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerEscapes.jpg'
-          },
-          {
-            name: 'C5',
-            url: 'https://livesim.dashif.org/livesim/chunkdur_1/ato_7/testpic4_8s/Manifest300.mpd',
-            drmUrl: 'https://drmUrltothisvideo.com/csdkslsd',
-            logo: 'http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/WhatCarCanYouGetForAGrand.jpg'
-          },
-          {
-            name: 'C6',
-            url: 'https://livesim.dashif.org/livesim/chunkdur_1/ato_7/testpic4_8s/Manifest300.mpd',
-            drmUrl: 'https://drmUrltothisvideo.com/csdkslsd',
-            logo: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/ForBiggerFun.jpg'
-          }
+          { name: 'Test pattern', source: 'assets/demo.mp4', logo: 'assets/demo-poster.jpg' },
+          { name: 'Alternate pattern', source: 'assets/demo-alt.mp4', logo: 'assets/demo-poster.jpg' }
         ]
       }
     }

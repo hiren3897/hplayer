@@ -2,20 +2,67 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore HPlayer, the Shaka-powered video player SDK by Parenox.">
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
-    <title>HPlayer</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css"
-          integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous">
-    <link rel="stylesheet" href="css/main.css">
+    <title>HPlayer | The playback lab by Parenox</title>
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/showcase.css">
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-dark fixed-top bg-secondary">
-    <div class="container">
-        <h1>HPlayer Demo</h1>
-    </div>
-</nav>
-<div class="container">
-    <h2>Example's usage</h2>
+<body data-showcase>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+    <a class="brand" href="./index.html" aria-label="HPlayer home">
+        <span class="brand-mark" aria-hidden="true">H<span>.</span></span>
+        <span><strong>HPLAYER</strong><small>BY PARENOX</small></span>
+    </a>
+    <nav aria-label="Main navigation">
+        <a href="#playground">Playground</a>
+        <a href="#examples">Explore examples</a>
+        <a href="https://github.com/hiren3897/hplayer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+    <a class="header-cta" href="./basic-usage.html">Open demo <span aria-hidden="true">↗</span></a>
+</header>
+<main id="main">
+    <section class="hero" id="playground" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="status-dot"></span> THE PLAYBACK LAB <span class="eyebrow-divider">/</span> BY PARENOX</p>
+            <h1 id="hero-title">Make every<br><span>frame count.</span></h1>
+            <p class="hero-description">A video player SDK built on Shaka Player. Explore playback, discover features, and start building your own experience.</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="#examples">Explore the library <span aria-hidden="true">↘</span></a>
+                <a class="button button-secondary" href="./basic-usage.html">View integration <span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="hero-note"><span class="status-dot"></span> STAGING PREVIEW <span class="eyebrow-divider">/</span> BUILT ON SHAKA PLAYER</p>
+        </div>
+        <div class="showcase">
+            <div class="showcase-top"><span><span class="status-dot"></span> PLAYER PREVIEW</span><span>01 / PLAYGROUND</span></div>
+            <div class="showcase-player">
+                <div id="showcase-player" class="showcase-video-container">
+                    <video id="showcase-video" playsinline preload="metadata" poster="assets/showcase-poster.svg" aria-label="HPlayer test video"></video>
+                </div>
+            </div>
+            <div class="showcase-bottom">
+                <div><strong>Playback, in your hands.</strong><span>Local test pattern · 10 seconds</span></div>
+                <span class="preview-tag">INTERACTIVE</span>
+            </div>
+            <p class="player-status" id="player-status" role="status">Loading player preview…</p>
+        </div>
+    </section>
+    <section class="library-intro" id="examples" aria-labelledby="library-title">
+        <div><p class="eyebrow">THE HPLAYER LIBRARY <span class="eyebrow-divider">/</span> EXPLORE</p>
+            <h2 id="library-title">One player. <span>Many possibilities.</span></h2>
+            <p>Find an example, explore the controls, and see how it fits your workflow.</p>
+        </div>
+        <div class="library-search">
+            <label for="example-search">Search examples</label>
+            <input id="example-search" type="search" placeholder="Try “captions” or “playlist”" autocomplete="off">
+            <p id="search-status" aria-live="polite"></p>
+        </div>
+    </section>
+    <p class="library-disclaimer">The basic demo uses local media. Other examples may require external streams, services, or supported devices; live and DRM examples are not yet validated.</p>
+<div class="container example-library" id="example-library">
+    <h2>Start with playback</h2>
     <div class="bg-white p-5 mb-5 shadow-sm">
         <h3 class="border-bottom mb-4">VOD</h3>
         <div class="row row-cols-1 row-cols-md-4 g-4">
@@ -50,8 +97,8 @@
             <div class="col">
                 <div class="card h-100 shadow">
                     <div class="card-body">
-                        <h5 class="card-title">Basic Live (with DRM)</h5>
-                        <p class="card-text text-muted">hls, dash</p>
+                        <h5 class="card-title">Live and DRM setup</h5>
+                        <p class="card-text text-muted">External live stream; a DRM license must be configured separately.</p>
                     </div>
                     <div class="card-footer text-center">
                         <a href="./live-drm.html" class="btn btn-primary">Show</a>
@@ -72,7 +119,7 @@
             </div>
         </div>
     </div>
-    <h2>Available Feature's</h2>
+    <h2>Explore player features</h2>
     <div class="bg-white p-5 mb-5 shadow-sm">
         <h3 class="border-bottom mb-4">Presentation</h3>
         <div class="row row-cols-1 row-cols-md-4 g-4">
@@ -643,7 +690,7 @@
             </div>
         </div>
     </div>
-    <h2>Client Explicit Features</h2>
+    <h2>More experiences</h2>
     <div class="bg-white p-5 mb-5 shadow-sm">
         <div class="row row-cols-1 row-cols-md-4 g-4">
             <div class="col">
@@ -700,7 +747,7 @@
             </div>
         </div>
     </div>
-    <h2>HPlayer Notification's</h2>
+    <h2>Notifications</h2>
     <div class="bg-white p-5 mb-5 shadow-sm">
         <div class="row row-cols-1 row-cols-md-4 g-4">
             <div class="col">
@@ -720,7 +767,7 @@
             </div>
         </div>
     </div>
-    <h2>HPlayer Configuration's</h2>
+    <h2>Configuration</h2>
     <div class="bg-white p-5 mb-5 shadow-sm">
         <div class="row row-cols-1 row-cols-md-4 g-4">
             <div class="col">
@@ -767,7 +814,12 @@
         </div>
     </div>
 </div>
-
-
+    <p class="no-results" id="no-results" hidden>No examples found. Try a different search.</p>
+</main>
+<footer class="site-footer">
+    <div><strong>HPLAYER<span>.</span></strong><p>A playback lab by Parenox.</p></div>
+    <div><a href="#playground">Back to top ↑</a><a href="https://parenox.com/">Parenox ↗</a></div>
+</footer>
+<script src="js/HPlayer.bundle.js"></script>
 </body>
 </html>

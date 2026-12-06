@@ -119,7 +119,6 @@
     <!-- For hls support -->
     <script defer src="https://github.com/videojs/mux.js/releases/download/v5.13.0/mux.min.js"></script>
     <script type="text/javascript" src="<%= options %>"></script>
-    <script type="text/javascript" src="<%= js %>"></script>
     <script type="text/javascript" src="js/HPlayer.bundle.js"></script>
     <script>
         /**
@@ -139,35 +138,33 @@
 
         const hplayer1 = new HPlayer(video1, videoContainer1, {
             basic: {
-                source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+                source: 'assets/demo.mp4'
             }
         });
         hplayer1.init_();
-        hplayer1.video_.play();
         hplayer1.video_.muted=true
 
 
         const hplayer2 = new HPlayer(video2, videoContainer2, {
             basic: {
-                source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+                source: 'assets/demo.mp4'
             }
         });
         hplayer2.init_();
-        hplayer2.video_.play();
         hplayer2.video_.muted=true
 
         const hplayer3 = new HPlayer(video3, videoContainer3, {
             basic: {
-                source: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+                source: 'assets/demo.mp4'
             }
         });
         hplayer3.init_();
-        hplayer3.video_.play();
         hplayer3.video_.muted=true
         /**
          * END HPlayer initialisation
          */
     </script>
+    <script type="text/javascript" src="<%= js %>"></script>
     <!-- END HPlayer javascript -->
 </body>
 </html>
