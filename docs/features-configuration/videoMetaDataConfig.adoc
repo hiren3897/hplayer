@@ -31,8 +31,18 @@ const videoMetaData = {
     ...
 }
 
+// Update a single HPlayer instance.
+hplayer.setVideoMetaData(videoMetaData);
+----
+
+The document event is also supported. Set `player` to target one instance; an
+event without `player` retains the legacy behavior of updating every instance.
+
+[source,javascript]
+----
 const loadVideoMetadata = new Event('loadmetadata');
 loadVideoMetadata.videoMetaData = videoMetaData;
+loadVideoMetadata.player = hplayer;
 document.dispatchEvent(loadVideoMetadata);
 ----
 
@@ -40,6 +50,6 @@ document.dispatchEvent(loadVideoMetadata);
 [source,javascript]
 ----
 document.addEventListener('loadmetadata_success', (event) => {
-    console.log(event.videoMetaData) // you have your video metadata information.
+    console.log(event.player, event.videoMetaData);
 })
 ----
