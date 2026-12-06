@@ -3,124 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= title %> | HPlayer lab</title>
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
-    <title>HPlayer: <%= title %></title>
-
-    <!-- START HPlayer css -->
     <link rel="stylesheet" href="css/index.css">
-
-    <!-- END HPlayer css -->
-
-    <!-- START Documentation for demo css and javascript -->
+    <link rel="stylesheet" href="css/guide.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+    <% if (title !== 'basic-usage') { %>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/asciidoctor.js/1.5.5-5/asciidoctor.min.js"
             integrity="sha512-J7IXHi6LD/94IioL/slk1hNk85wBBH7x8zpyaAiqBd801N/zcSDXWQknUtgriVuwNeG3rjqWdvcHoYhMaRE4Ew=="
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/asciidoctor.js/1.5.5-5/css/asciidoctor.min.css"
-          integrity="sha512-kI7tn5cuEg16kMeXnYmg8rEJPxbxzEM7Gsr191iQdLDevFBLXPCSU9aZWSVuP61tMZWU3nBAR1cJ7SmXnOGLZw=="
-          crossorigin="anonymous" referrerpolicy="no-referrer"/>
-    <link rel="stylesheet"
-          href="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.2.0/styles/github-dark-dimmed.min.css">
-    <script src="//cdnjs.cloudflare.com/ajax/libs/highlight.js/11.2.0/highlight.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/css/bootstrap.min.css"
-          integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We" crossorigin="anonymous">
-    <link rel="stylesheet" href="css/main.css">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Icons"
-          rel="stylesheet">
-    <!-- END Documentation for demo css and javascript -->
-
-
+    <% } %>
 </head>
-<body class="feature-demo">
+<body class="guide-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="lab-header">
+    <a class="lab-brand" href="./index.html"><span>H.</span> HPLAYER <small>BY PARENOX</small></a>
+    <nav aria-label="Lab navigation">
+        <a href="./index.html#examples">Examples</a>
+        <a href="./playground.html">Playground</a>
+        <a href="https://github.com/hiren3897/hplayer">GitHub ↗</a>
+    </nav>
+    <a class="back-link" href="./index.html#examples">← All examples</a>
+</header>
+<main id="main" class="journey">
+    <section class="journey-hero" aria-labelledby="example-title">
+        <p class="lab-eyebrow">HPLAYER FIELD GUIDE / <%= title %></p>
+        <h1 id="example-title"><%= title === 'basic-usage' ? 'From first frame to your app.' : title.replace(/-/g, ' ') %></h1>
+        <p class="journey-intro"><%= title === 'basic-usage' ? 'Don’t just read the docs. Play a stream, shape your setup, and leave with code that works for you.' : 'Experience the feature first. Then explore the actual example configuration and its reference.' %></p>
+        <nav class="journey-map" aria-label="Guide sections">
+            <a href="#experience"><span>01</span> Experience <b>↘</b></a>
+            <a href="#build"><span>02</span> <%= title === 'basic-usage' ? 'Make it yours' : 'Inspect the code' %> <b>↘</b></a>
+            <a href="#next"><span>03</span> Go further <b>↘</b></a>
+        </nav>
+    </section>
 
-<nav class="navbar navbar-light bg-light fixed-top ">
-    <div class="container">
-        <h1 class="h1">HPlayer</h1>
-        <h2 class="h2"><%= title %></h2>
-        <a class="fixed-button" href="./index.html">Back</a>
-    </div>
-</nav>
-<div class="container-fluid">
-    <div class="row">
-        <div class="col">
-            <% if(title !== 'auto-pip'){ %>
-            <div class="sticky-top" style="top : 70px;">
-            <% } else{ %>
-            <div>
-            <% } %>
-                    <!-- START HPlayer need a html video element inside a div behaving as a container -->
-                    <div class="video-container" id="video-container"> <!--Some Features are using id -->
-                        <video autoplay playsinline class="video" style="width: 100%; height: 100%;">
-                        </video>
-                    </div>
-                    <!-- END HPlayer need a html video element inside a div behaving as a container -->
-                </div>
-            </div>
-            <div class="col">
-                <div class="guide"></div>
-            </div>
-
+    <section id="experience" class="journey-section" aria-labelledby="experience-title">
+        <div class="section-marker"><span>01 / EXPERIENCE</span><span>THE PLAYER IS REAL</span></div>
+        <div class="section-heading">
+            <div><p class="lab-eyebrow">FIRST, SEE IT IN ACTION</p><h2 id="experience-title">Press play. Start here.</h2></div>
+            <p>This is the HPlayer SDK running in your browser, not a mockup. Some features require external streams, services, or compatible devices.</p>
         </div>
+        <div class="journey-stage">
+            <div class="stage-meta"><span>HPLAYER / SHAKA</span><span>LIVE PREVIEW ●</span></div>
+            <div class="video-container" id="video-container">
+                <video playsinline class="video" aria-label="Example player"></video>
+            </div>
+        </div>
+        <a class="journey-next" href="#build">Next: <%= title === 'basic-usage' ? 'make it yours' : 'inspect the code' %> <span>↓</span></a>
+    </section>
 
-    </div>
-
-
-    <!-- START Documentation container for demo -->
-
-    <script>
-        const documentation = <%= adoc %>;
-        const asciidoctor = Asciidoctor();
-
-        /**
-         * It reads the adoc from the path and return a text in html format to be insert in the target div.
-         * @param doc AsciiDoc document .adoc
-         * @param divClass - Target Div tag
-         */
-        function renderAsciiDocToHtml(doc, divClass) {
-            const html = asciidoctor.convert(doc, {safe: 'safe', header_footer: false});
-            divClass.insertAdjacentHTML('afterbegin', html);
-            hljs.highlightAll();
-        }
-
-        /**
-         * START DEMO DOCUMENTATION STYLING
-         * */
-
-        const div = document.querySelector('.guide');
-        renderAsciiDocToHtml(documentation, div);
-        /**
-         * END DEMO DOCUMENTATION STYLING
-         * */
-    </script>
-    <!-- END Documentation container for demo -->
-
-    <!-- START HPlayer javascript -->
-    <!-- Chromecast SDK (if you want Chromecast support for your app): -->
-    <script defer src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js"></script>
-
-    <!-- For hls support -->
-    <script defer src="https://github.com/videojs/mux.js/releases/download/v5.13.0/mux.min.js"></script>
-    <script type="text/javascript" src="<%= options %>"></script>
-    <script type="text/javascript" src="js/HPlayer.bundle.js"></script>
-    <script>
-        /**
-         * START HPlayer initialisation
-         */
-        const video = document.querySelector('.video');
-        const videoContainer = document.querySelector('.video-container');
-        const hplayer = new HPlayer(video, videoContainer, options);
-        hplayer.init_();
-        /**
-         * END HPlayer initialisation
-         */
-
-        <% if(title === 'dvr-mode-button'){ %>
-            setTimeout(() => {
-                const dvrButton = hplayer.getControlPanelButtons('h_player-dvr-mode-button');
-                dvrButton.disabled = true;
-                hplayer.changeButtonTooltipContext('h_player-dvr-mode-button', 'The DVR mode is not usable for demo at the moment.');
-            }, 400);
+    <section id="build" class="journey-section" aria-labelledby="build-title">
+        <div class="section-marker"><span>02 / BUILD</span><span>FROM PREVIEW TO PROJECT</span></div>
+        <% if (title === 'basic-usage') { %>
+        <div class="section-heading">
+            <div><p class="lab-eyebrow">YOUR SOURCE. YOUR STARTING POINT.</p><h2 id="build-title">Make this player yours.</h2></div>
+            <p>Change the source and load it in the player above. The integration below follows the last successful load.</p>
+        </div>
+        <form id="playground-form" class="journey-form">
+            <div><label for="source-preset">Choose a source</label>
+                <select id="source-preset">
+                    <option value="assets/demo.mp4">Local test pattern</option>
+                    <option value="assets/demo-alt.mp4">Alternate test pattern</option>
+                    <option value="custom">Custom HTTPS URL</option>
+                </select>
+            </div>
+            <div id="custom-source-field" hidden><label for="custom-source">HTTPS media URL</label>
+                <input id="custom-source" type="url" placeholder="https://example.com/stream.mpd">
+            </div>
+            <button class="lab-button" id="load-source" type="submit" disabled>Load in player ↗</button>
+        </form>
+        <p class="stage-status" id="playground-status" role="status">Initializing player…</p>
+        <a class="text-link" href="#experience">Back to the player ↑</a>
+        <p class="guide-hint">Media loads directly in your browser. CORS is required; avoid secret-bearing URLs. DRM and authentication are not configured here.</p>
+        <div class="code-heading"><span>YOUR STARTING POINT / HTML + JS</span><button type="button" class="copy-code" data-copy-target="integration-code" disabled>Copy code</button></div>
+        <pre class="code-block journey-code"><code id="integration-code">Waiting for the player to load…</code></pre>
+        <p class="guide-hint">Use the SDK bundle and CSS from your build. Demo sample URLs are not included in the npm package. Await <code>destroy()</code> when removing the player.</p>
+        <% } else { %>
+        <div class="section-heading">
+            <div><p class="lab-eyebrow">NOT A GENERIC SNIPPET</p><h2 id="build-title">See what powers this example.</h2></div>
+            <p>This is the actual configuration used by the preview. Adapt it to your source and application.</p>
+        </div>
+        <div class="code-heading"><span>EXAMPLE CONFIGURATION / JAVASCRIPT</span><button type="button" class="copy-code" data-copy-target="example-code" disabled>Copy code</button></div>
+        <pre class="code-block journey-code"><code id="example-code" data-example-source="js/<%= title %>/index.js">Loading example configuration…</code></pre>
+        <details class="reference-drawer">
+            <summary><span>Explore the feature reference</span><span>＋</span></summary>
+            <div class="guide" id="example-guide" aria-live="polite">Loading the example guide…</div>
+        </details>
         <% } %>
-    </script>
-    <!-- END HPlayer javascript -->
+    </section>
+    <section id="next" class="journey-finish" aria-labelledby="next-title">
+        <div><p class="lab-eyebrow">03 / KEEP BUILDING</p><h2 id="next-title">Your next frame starts here.</h2>
+        <p>Try your own stream, explore more features, or take the SDK into your application.</p></div>
+        <div class="finish-actions">
+            <a class="lab-button" href="./playground.html">Open the playground ↗</a>
+            <a class="text-link" href="./index.html#examples">Explore examples ↗</a>
+            <a class="text-link" href="https://github.com/hiren3897/hplayer#sdk-integration">SDK integration notes ↗</a>
+        </div>
+    </section>
+</main>
+<script defer src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js"></script>
+<script defer src="https://github.com/videojs/mux.js/releases/download/v5.13.0/mux.min.js"></script>
+<script src="js/<%= title %>/index.js"></script>
+<script src="js/HPlayer.bundle.js"></script>
+<script>
+    const video = document.querySelector('.video');
+    const videoContainer = document.querySelector('.video-container');
+    const hplayer = new HPlayer(video, videoContainer, options);
+    <% if (title !== 'basic-usage') { %>
+    hplayer.init_().catch((error) => console.error('Unable to initialize the demo:', error));
+    <% } %>
+    <% if (title === 'dvr-mode-button') { %>
+    setTimeout(() => {
+        const dvrButton = hplayer.getControlPanelButtons('h_player-dvr-mode-button');
+        dvrButton.disabled = true;
+        hplayer.changeButtonTooltipContext('h_player-dvr-mode-button', 'The DVR mode is not usable for demo at the moment.');
+    }, 400);
+    <% } %>
+</script>
+<% if (title === 'basic-usage') { %>
+<script src="js/source-workbench.js"></script>
+<script src="js/integration-journey.js"></script>
+<% } else { %>
+<script>
+    const guide = document.querySelector('#example-guide');
+    if (typeof Asciidoctor === 'function') {
+        guide.innerHTML = Asciidoctor().convert(<%= adoc %>, { safe: 'safe', header_footer: false });
+    } else {
+        guide.textContent = 'The guide could not be loaded. See the repository documentation for this example.';
+    }
+</script>
+<% } %>
+<script src="js/guide.js"></script>
 </body>
 </html>

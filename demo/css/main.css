@@ -59,9 +59,26 @@ body {
 .feature-demo .guide {
     min-width: 0;
     padding: 30px;
+    border: 1px solid #30374c;
     border-radius: 14px;
-    background: #f5f6fb;
-    color: #1b2030;
+    background: #11141f;
+    color: #e0e6f4;
+}
+.feature-demo .guide p, .feature-demo .guide li,
+.feature-demo .guide h1, .feature-demo .guide h2,
+.feature-demo .guide h3, .feature-demo .guide h4 {
+    color: #d3daea;
+}
+.feature-demo .guide pre {
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid #30374c;
+    border-radius: 8px;
+    background: #090b12;
+    color: #cbd9ff;
+}
+.feature-demo .guide a {
+    color: #a8b9ff;
 }
 .feature-demo a:focus-visible, .feature-demo button:focus-visible {
     outline: 3px solid #45d8e9;

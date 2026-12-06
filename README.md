@@ -76,6 +76,15 @@ requiring setup use external media, services or devices; the tags example is
 under investigation. Live, DRM, Cast and device-specific functionality still
 need dedicated end-to-end validation.
 
+The demo's playground lets you switch between local samples or load a public
+HTTPS media URL and copy the last successfully loaded configuration. Media is
+requested directly from the browser and must support CORS; avoid entering
+credentials or secret-bearing URLs. It does not configure DRM, authentication,
+or an AI service.
+The basic integration guide also lets you load a source and copy a matching
+starting snippet. Standard feature guides show the actual example configuration;
+their reference content and the specialized demo pages still need modernization.
+
 Work on feature branches and open a PR to `staging`. GitHub Actions checks for
 high and critical dependency advisories, runs the unit tests, builds the SDK
 and demo, and runs browser tests. A successful
