@@ -36,6 +36,14 @@ const ImageOverlay = class extends shaka.ui.Element {
       videoContainer.appendChild(this.imageContainer);
     });
   }
+
+  release() {
+    this.imageContainer.remove();
+    if (this.controls.getPlayer().image_overlay_container === this.imageContainer) {
+      delete this.controls.getPlayer().image_overlay_container;
+    }
+    super.release();
+  }
 };
 
 /**
