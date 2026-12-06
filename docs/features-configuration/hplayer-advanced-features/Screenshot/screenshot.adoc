@@ -1,8 +1,15 @@
 = Screen Shot Feature
 
-== Only for VOD Player
+Capture the current decoded video frame as a PNG. The image uses the video's
+intrinsic dimensions, not the size of the player on the page.
 
-- Take a screenshot of the video live and it auto downloads the captured screenshot in just one click.
+The source must allow canvas access. Cross-origin media needs appropriate CORS
+headers; protected content or browser restrictions may prevent capture or
+produce a blank image. The video element defaults to anonymous CORS when this
+feature is enabled, unless a `crossorigin` attribute is already set.
+A capture failure is logged and dispatched on the player controls as an
+`HPlayer.H_PLAYER_ERROR` event. The demo has been tested with clear VOD in
+Chromium; live and protected streams need separate validation.
 
 
 == How to configure and enable this feature
@@ -20,14 +27,6 @@
 
 ----
 
-=== Data property
-.ScreenShot data property
-[options="header,footer"]
-|=======================
-|Property |Value     |Description
-|color   | string    | button color in HEX or RBG or name.
-|=======================
-
 === Example
 
 [source,javascript]
@@ -37,7 +36,7 @@ const video = document.querySelector('#video')
 const videoContainer = document.querySelector('#videoContainer')
 const hplayer = new HPlayer(video,videoContainer, {
   basic: {
-    source: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    source: "https://example.com/video.mp4", // Replace with your own CORS-enabled source.
   },
   advanced_features: [
       {

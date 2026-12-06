@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const fs = require('node:fs/promises');
 
 const localExamples = [
   'basic-usage', 'poster', 'big-play-button', 'chapters-vod', 'subtitles',
@@ -120,6 +121,113 @@ test('subtitle demo loads local English and French tracks', async({ page }) => {
   await page.goto('/demo/subtitles.html');
   await expect.poll(() => page.evaluate(() => hplayer.player_.getTextTracks().map((track) => track.language).sort()))
     .toEqual(['en', 'fr']);
+});
+
+test('screenshot demo downloads the decoded frame with keyboard and button activation', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/screenshot.html');
+  await expect.poll(() => page.locator('video').first().evaluate((video) => video.readyState)).toBeGreaterThanOrEqual(2);
+  const button = page.locator('.snapshot-button').first();
+  await button.focus();
+  const keyboardDownload = page.waitForEvent('download');
+  await page.keyboard.press('Enter');
+  const first = await keyboardDownload;
+  expect(first.suggestedFilename()).toBe('download.png');
+  const image = await fs.readFile(await first.path());
+  expect(image.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  expect(image.readUInt32BE(16)).toBe(320);
+  expect(image.readUInt32BE(20)).toBe(180);
+  const colors = await page.evaluate(async(base64) => {
+    const picture = new Image();
+    picture.src = `data:image/png;base64,${base64}`;
+    await picture.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = picture.width;
+    canvas.height = picture.height;
+    const context = canvas.getContext('2d');
+    context.drawImage(picture, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const unique = new Set();
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] !== 255) return 0;
+      unique.add(`${pixels[i]},${pixels[i + 1]},${pixels[i + 2]}`);
+    }
+    return unique.size;
+  }, image.toString('base64'));
+  expect(colors).toBeGreaterThan(10);
+
+  await page.evaluate(async() => {
+    const host = document.createElement('div');
+    host.style.width = '80px';
+    const video = document.createElement('video');
+    video.crossOrigin = 'use-credentials';
+    host.appendChild(video);
+    document.body.appendChild(host);
+    window.secondSnapshotPlayer = new HPlayer(video, host, {
+      basic: { source: '/video.mp4' },
+      advanced_features: [{ name: 'snapshot', visible: true }]
+    });
+    await window.secondSnapshotPlayer.init_();
+  });
+  await expect.poll(() => page.locator('video').nth(1).evaluate((video) => video.readyState)).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('video').nth(1)).toHaveAttribute('crossorigin', 'use-credentials');
+  const secondDownload = page.waitForEvent('download');
+  await page.locator('.snapshot-button').nth(1).evaluate((element) => element.click());
+  const secondImage = await fs.readFile(await (await secondDownload).path());
+  expect(secondImage.readUInt32BE(16)).toBe(160);
+  expect(secondImage.readUInt32BE(20)).toBe(90);
+
+  const originalDownload = page.waitForEvent('download');
+  await button.evaluate((element) => element.click());
+  const originalImage = await fs.readFile(await (await originalDownload).path());
+  expect(originalImage.readUInt32BE(16)).toBe(320);
+  expect(originalImage.readUInt32BE(20)).toBe(180);
+  await page.evaluate(() => window.secondSnapshotPlayer.destroy());
+  expect(errors).toEqual([]);
+});
+
+test('screenshot capture failures are reported without an uncaught error', async({ page }) => {
+  const errors = [];
+  const logged = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') logged.push(message.text()); });
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/screenshot.html');
+  await expect.poll(() => page.locator('video').first().evaluate((video) => video.readyState)).toBeGreaterThanOrEqual(2);
+  const event = await page.evaluate(() => {
+    const received = [];
+    hplayer.controls_.addEventListener(HPlayer.H_PLAYER_ERROR, (error) => received.push({
+      message: error.message, name: error.object.name
+    }));
+    const original = HTMLCanvasElement.prototype.toDataURL;
+    const video = document.querySelector('video');
+    Object.defineProperty(video, 'readyState', { configurable: true, value: 0 });
+    document.querySelector('.snapshot-button').click();
+    delete video.readyState;
+    HTMLCanvasElement.prototype.toDataURL = () => { throw new DOMException('Canvas is tainted', 'SecurityError'); };
+    try {
+      document.querySelector('.snapshot-button').click();
+    } finally {
+      HTMLCanvasElement.prototype.toDataURL = original;
+    }
+    return received;
+  });
+  expect(event).toEqual([
+    { message: 'Unable to capture video screenshot.', name: 'Error' },
+    { message: 'Unable to capture video screenshot.', name: 'SecurityError' }
+  ]);
+  expect(logged.some((message) => message.includes('Unable to capture video screenshot'))).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test('tags demo renders colored markers and refreshes without duplicates', async({ page }) => {
