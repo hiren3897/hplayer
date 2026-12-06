@@ -25,53 +25,80 @@
     </nav>
     <a class="back-link" href="./index.html#examples">← All examples</a>
 </header>
-<main id="main" class="guide-layout">
-    <section class="guide-preview" aria-labelledby="example-title">
-        <p class="lab-eyebrow">HPLAYER LAB / <%= title %></p>
-        <h1 id="example-title"><%= title === 'basic-usage' ? 'Start with playback.' : title.replace(/-/g, ' ') %></h1>
-        <p class="guide-lead"><%= title === 'basic-usage' ? 'A working player, a small integration, and a place to experiment.' : 'Explore this example in the player, then use the guide to integrate it.' %></p>
-        <div class="preview-frame">
-            <div class="preview-label"><span>● LIVE PREVIEW</span><span>HPLAYER / SHAKA</span></div>
+<main id="main" class="journey">
+    <section class="journey-hero" aria-labelledby="example-title">
+        <p class="lab-eyebrow">HPLAYER FIELD GUIDE / <%= title %></p>
+        <h1 id="example-title"><%= title === 'basic-usage' ? 'From first frame to your app.' : title.replace(/-/g, ' ') %></h1>
+        <p class="journey-intro"><%= title === 'basic-usage' ? 'Don’t just read the docs. Play a stream, shape your setup, and leave with code that works for you.' : 'Experience the feature first. Then explore the actual example configuration and its reference.' %></p>
+        <nav class="journey-map" aria-label="Guide sections">
+            <a href="#experience"><span>01</span> Experience <b>↘</b></a>
+            <a href="#build"><span>02</span> <%= title === 'basic-usage' ? 'Make it yours' : 'Inspect the code' %> <b>↘</b></a>
+            <a href="#next"><span>03</span> Go further <b>↘</b></a>
+        </nav>
+    </section>
+
+    <section id="experience" class="journey-section" aria-labelledby="experience-title">
+        <div class="section-marker"><span>01 / EXPERIENCE</span><span>THE PLAYER IS REAL</span></div>
+        <div class="section-heading">
+            <div><p class="lab-eyebrow">FIRST, SEE IT IN ACTION</p><h2 id="experience-title">Press play. Start here.</h2></div>
+            <p>This is the HPlayer SDK running in your browser, not a mockup. Some features require external streams, services, or compatible devices.</p>
+        </div>
+        <div class="journey-stage">
+            <div class="stage-meta"><span>HPLAYER / SHAKA</span><span>LIVE PREVIEW ●</span></div>
             <div class="video-container" id="video-container">
                 <video playsinline class="video" aria-label="Example player"></video>
             </div>
         </div>
-        <p class="preview-note">Some examples require external streams, services, or compatible devices.</p>
-        <a class="lab-button" href="./playground.html">Open the playground <span>↗</span></a>
+        <a class="journey-next" href="#build">Next: <%= title === 'basic-usage' ? 'make it yours' : 'inspect the code' %> <span>↓</span></a>
     </section>
-    <section class="guide-panel" aria-labelledby="guide-title">
+
+    <section id="build" class="journey-section" aria-labelledby="build-title">
+        <div class="section-marker"><span>02 / BUILD</span><span>FROM PREVIEW TO PROJECT</span></div>
         <% if (title === 'basic-usage') { %>
-        <p class="lab-eyebrow">INTEGRATION / 01</p>
-        <h2 id="guide-title">From first frame to your app.</h2>
-        <p>Use the built bundle and stylesheet, create a video element, then initialize HPlayer.</p>
-        <div class="steps">
-            <div><span>01</span><p><strong>Build or install</strong>Use the SDK bundle and CSS from your build or npm package.</p></div>
-            <div><span>02</span><p><strong>Connect your source</strong>Pass an accessible MP4, DASH, or HLS URL.</p></div>
-            <div><span>03</span><p><strong>Clean up</strong>Await <code>destroy()</code> when removing the player.</p></div>
+        <div class="section-heading">
+            <div><p class="lab-eyebrow">YOUR SOURCE. YOUR STARTING POINT.</p><h2 id="build-title">Make this player yours.</h2></div>
+            <p>Change the source and load it in the player above. The integration below follows the last successful load.</p>
         </div>
-        <div class="code-heading"><span>QUICK START / HTML + JS</span><button type="button" class="copy-code" data-copy-target="integration-code">Copy code</button></div>
-        <pre class="code-block"><code id="integration-code">&lt;link rel="stylesheet" href="css/index.css"&gt;
-&lt;div id="player"&gt;
-  &lt;video id="video" playsinline&gt;&lt;/video&gt;
-&lt;/div&gt;
-&lt;script src="js/HPlayer.bundle.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  const player = new HPlayer(
-    document.querySelector('#video'),
-    document.querySelector('#player'),
-    { basic: { source: 'assets/demo.mp4' } }
-  );
-  player.init_().catch(console.error);
-  // When removing the player: await player.destroy();
-&lt;/script&gt;</code></pre>
-        <p class="guide-hint">Replace the sample URL with your own accessible media. The sample is hosted with this demo, not included in the npm package.</p>
-        <a class="text-link" href="https://github.com/hiren3897/hplayer#sdk-integration">Read the SDK integration notes ↗</a>
+        <form id="playground-form" class="journey-form">
+            <div><label for="source-preset">Choose a source</label>
+                <select id="source-preset">
+                    <option value="assets/demo.mp4">Local test pattern</option>
+                    <option value="assets/demo-alt.mp4">Alternate test pattern</option>
+                    <option value="custom">Custom HTTPS URL</option>
+                </select>
+            </div>
+            <div id="custom-source-field" hidden><label for="custom-source">HTTPS media URL</label>
+                <input id="custom-source" type="url" placeholder="https://example.com/stream.mpd">
+            </div>
+            <button class="lab-button" id="load-source" type="submit" disabled>Load in player ↗</button>
+        </form>
+        <p class="stage-status" id="playground-status" role="status">Initializing player…</p>
+        <a class="text-link" href="#experience">Back to the player ↑</a>
+        <p class="guide-hint">Media loads directly in your browser. CORS is required; avoid secret-bearing URLs. DRM and authentication are not configured here.</p>
+        <div class="code-heading"><span>YOUR STARTING POINT / HTML + JS</span><button type="button" class="copy-code" data-copy-target="integration-code" disabled>Copy code</button></div>
+        <pre class="code-block journey-code"><code id="integration-code">Waiting for the player to load…</code></pre>
+        <p class="guide-hint">Use the SDK bundle and CSS from your build. Demo sample URLs are not included in the npm package. Await <code>destroy()</code> when removing the player.</p>
         <% } else { %>
-        <p class="lab-eyebrow">EXAMPLE GUIDE / REFERENCE</p>
-        <h2 id="guide-title">How it works.</h2>
-        <p>Review the configuration and adapt it to your source and application.</p>
-        <div class="guide" id="example-guide" aria-live="polite">Loading the example guide…</div>
+        <div class="section-heading">
+            <div><p class="lab-eyebrow">NOT A GENERIC SNIPPET</p><h2 id="build-title">See what powers this example.</h2></div>
+            <p>This is the actual configuration used by the preview. Adapt it to your source and application.</p>
+        </div>
+        <div class="code-heading"><span>EXAMPLE CONFIGURATION / JAVASCRIPT</span><button type="button" class="copy-code" data-copy-target="example-code" disabled>Copy code</button></div>
+        <pre class="code-block journey-code"><code id="example-code" data-example-source="js/<%= title %>/index.js">Loading example configuration…</code></pre>
+        <details class="reference-drawer">
+            <summary><span>Explore the feature reference</span><span>＋</span></summary>
+            <div class="guide" id="example-guide" aria-live="polite">Loading the example guide…</div>
+        </details>
         <% } %>
+    </section>
+    <section id="next" class="journey-finish" aria-labelledby="next-title">
+        <div><p class="lab-eyebrow">03 / KEEP BUILDING</p><h2 id="next-title">Your next frame starts here.</h2>
+        <p>Try your own stream, explore more features, or take the SDK into your application.</p></div>
+        <div class="finish-actions">
+            <a class="lab-button" href="./playground.html">Open the playground ↗</a>
+            <a class="text-link" href="./index.html#examples">Explore examples ↗</a>
+            <a class="text-link" href="https://github.com/hiren3897/hplayer#sdk-integration">SDK integration notes ↗</a>
+        </div>
     </section>
 </main>
 <script defer src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js"></script>
@@ -82,7 +109,9 @@
     const video = document.querySelector('.video');
     const videoContainer = document.querySelector('.video-container');
     const hplayer = new HPlayer(video, videoContainer, options);
+    <% if (title !== 'basic-usage') { %>
     hplayer.init_().catch((error) => console.error('Unable to initialize the demo:', error));
+    <% } %>
     <% if (title === 'dvr-mode-button') { %>
     setTimeout(() => {
         const dvrButton = hplayer.getControlPanelButtons('h_player-dvr-mode-button');
@@ -91,7 +120,10 @@
     }, 400);
     <% } %>
 </script>
-<% if (title !== 'basic-usage') { %>
+<% if (title === 'basic-usage') { %>
+<script src="js/source-workbench.js"></script>
+<script src="js/integration-journey.js"></script>
+<% } else { %>
 <script>
     const guide = document.querySelector('#example-guide');
     if (typeof Asciidoctor === 'function') {
