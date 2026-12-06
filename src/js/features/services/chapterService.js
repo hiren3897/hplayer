@@ -47,7 +47,7 @@ export class ChapterService {
 
         this.chaptersMarkerColor_ = this.controls_.getPlayer()?.chapters_live?.chapterMarkerColor ?? this.controls_.getPlayer()?.chapters_vod?.chapterMarkerColor;
 
-        this.controls_.addEventListener(ChapterService.UPDATE_CHAPTERS, (event) => {
+        this.onUpdateChapters_ = (event) => {
             if (event.keepOldChapters) {
                 this.chapters_ = [
                     ...this.chapters_,
@@ -58,7 +58,12 @@ export class ChapterService {
             }
             //this.clearChapters('h_player-live-chapter-markers');
             this.markChaptersOnTimeline('h_player-live-chapter-markers')
-        })
+        };
+        this.controls_.addEventListener(ChapterService.UPDATE_CHAPTERS, this.onUpdateChapters_);
+    }
+
+    release() {
+        this.controls_.removeEventListener(ChapterService.UPDATE_CHAPTERS, this.onUpdateChapters_);
     }
 
     /**

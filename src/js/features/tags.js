@@ -1,106 +1,79 @@
 import shaka from 'shaka-player/dist/shaka-player.ui';
-import { NotificationService } from '../notification/notificationService';
 import { createHTMLElement } from '../util/domUtils';
 import { ChapterService } from './services/chapterService';
-import Hplayer from '../hPlayer';
 import HPlayer from '../hPlayer';
 
-/**
- * Tags Feature
- * @type {Tags}
- * @extends shaka.ui.Element
- */
 const Tags = class extends shaka.ui.Element {
-  /**
-     *
-     * @param {!HTMLElement} parent
-     * @param {!shaka.ui.Controls} controls
-     */
   constructor(parent, controls) {
     super(parent, controls);
+    this.loadSequence_ = 0;
+    this.tagContainer_ = createHTMLElement('div');
+    this.tagContainer_.classList.add('h_player-tags-container', 'shaka-tooltips-on');
+    this.tagsService_ = new ChapterService([], this.player, this.controls);
 
-    this.tagsConfig_ = this.controls.getPlayer().tags;
-
-    // create a tag container
-    this.tagsData_ = null;
-    // parse the webvtt to get all the data
-
-    this.tagsService_ = null;
-    // mark the tags on the tag container
-
-    this.eventManager.listen(this.player, 'loaded', async() => {
-      this.shakaSeekbar_ = this.controls.getControlsContainer().querySelector('.shaka-seek-bar');
-      this.shakaRangeContainer_ = this.controls.getControlsContainer().querySelector('.shaka-seek-bar-container');
-      this.shakaRangeContainer_.style.zIndex = '2';
+    this.eventManager.listen(this.player, 'loaded', () => {
+      this.loadSequence_++;
+      const range = this.controls.getControlsContainer().querySelector('.shaka-seek-bar-container');
+      range.style.zIndex = '2';
       this.controls.getVideoContainer().style.overflow = 'hidden';
+      range.insertBefore(this.tagContainer_, range.firstChild);
+      this.tagContainer_.replaceChildren();
+    });
 
-      this.createTagContainer();
-
-      this.eventManager.listen(this.controls, HPlayer.ASSET_LOADED, async() => {
-        this.tagsConfig_ = this.controls.getPlayer().tags;
-        this.tagsData_ = await this.getTagsData(this.tagsConfig_.tagWebVtt, 'en', 'text/vtt');
-        this.tagsService_ = new ChapterService(this.tagsData_, this.player, this.controls);
+    this.eventManager.listen(this.controls, HPlayer.ASSET_LOADED, async() => {
+      const sequence = ++this.loadSequence_;
+      this.tagContainer_.replaceChildren();
+      try {
+        const config = this.controls.getPlayer().tags;
+        const tags = await this.getTagsData(config.tagWebVtt);
+        if (sequence !== this.loadSequence_) return;
+        this.tagsService_.chapters_ = tags;
         this.tagsService_.markChaptersOnTimeline('h_player-tags-container', 'tags');
-      });
+      } catch (error) {
+        if (sequence !== this.loadSequence_) return;
+        console.error('Unable to load timeline tags:', error);
+        const event = new Event(HPlayer.H_PLAYER_ERROR);
+        event.message = 'Unable to load timeline tags.';
+        event.object = error;
+        this.controls.dispatchEvent(event);
+      }
     });
   }
 
-  /**
-   * Gets the chapters information for the chapter WebVtt URl.
-   * @param chapterUrl
-   * @param language
-   * @param mimeType
-   * @return {Promise<shaka.extern.Track>}
-   */
-  async getTagsData(chapterUrl, language, mimeType) {
-    await this.player.addChaptersTrack(`${chapterUrl}`, `${language}`, `${mimeType}`, 'metadata');
-
-    const chapters = await this.player.getChaptersAsync(language);
-    return chapters.map(chapter => ({
-      ...chapter,
-      color: `${this.parserColorsAndTitle(chapter.title).color}`,
-      title: `${this.parserColorsAndTitle(chapter.title).title}`
-    }));
+  async getTagsData(url) {
+    if (!url) throw new Error('A tags WebVTT URL is required.');
+    const request = shaka.net.NetworkingEngine.makeRequest(
+      [url], this.player.getConfiguration().streaming.retryParameters
+    );
+    const response = await this.player.getNetworkingEngine()
+      .request(shaka.net.NetworkingEngine.RequestType.TEXT, request).promise;
+    const parser = new shaka.text.VttTextParser();
+    const range = this.player.seekRange();
+    const cues = parser.parseMedia(new Uint8Array(response.data), {
+      periodStart: 0, segmentStart: 0, segmentEnd: range.end,
+      vttOffset: 0, isMpegTs: false
+    }, url, []);
+    return cues.map((cue) => {
+      const flatten = (item) => item.nestedCues.length
+        ? item.nestedCues.flatMap(flatten) : [item];
+      const parts = flatten(cue);
+      const title = parts.map((item) => item.payload).join('');
+      const color = parts.find((item) => item.color)?.color || 'white';
+      return { startTime: cue.startTime, endTime: Math.min(cue.endTime, range.end), title, color };
+    });
   }
 
-  parserColorsAndTitle(line) {
-    if (!line.includes('<c')) {
-      console.error(`The "${line}" does not begin with a <c.COLOR>`,);
-      return;
-    }
-    const colorRegex = /<c\.(.*?)>/; // Regular expression to match the color code
-    const titleRegex = />(.*?)</; // Regular expression to match the title
-
-    const colorMatch = line.match(colorRegex);
-    const titleMatch = line.match(titleRegex);
-
-    const color = colorMatch ? colorMatch[1] : null; // Extract the color code from the match
-    const title = titleMatch ? titleMatch[1] : null; // Extract the title from the match
-
-    return { color, title }; // Return an object with the color and title properties
-  }
-
-  createTagContainer() {
-    this.tagContainer_ = createHTMLElement('div');
-    this.tagContainer_.classList.add('h_player-tags-container');
-    this.tagContainer_.classList.add('shaka-tooltips-on');
-    this.shakaRangeContainer_.insertBefore(this.tagContainer_, this.shakaRangeContainer_.childNodes[0]);
+  release() {
+    this.loadSequence_++;
+    this.tagsService_.release();
+    super.release();
   }
 };
 
-/**
- * @method
- * @description - Factory that will create a button at run time. After creating a button you need to register it in {shaka.ui.Controls.registerElement}
- * @type {Tags.Factory}
- * @implements {shaka.extern.IUIElement.Factory}
- */
 Tags.Factory = class {
   create(rootElement, controls) {
     return new Tags(rootElement, controls);
   }
 };
 
-// Register our factory with the controls, so controls can create button instances.
-shaka.ui.Controls.registerElement(
-  /* This name will serve as a reference to the button in the UI configuration object */ 'tags',
-  new Tags.Factory());
+shaka.ui.Controls.registerElement('tags', new Tags.Factory());

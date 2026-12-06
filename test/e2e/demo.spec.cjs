@@ -122,6 +122,56 @@ test('subtitle demo loads local English and French tracks', async({ page }) => {
     .toEqual(['en', 'fr']);
 });
 
+test('tags demo renders colored markers and refreshes without duplicates', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/tags.html');
+  const marker = page.locator('.h_player-tag-marker');
+  await expect(marker).toHaveCount(1);
+  await expect(marker).toHaveAttribute('aria-label', 'Example tag');
+  await expect(marker).toHaveCSS('background-color', 'rgb(255, 0, 0)');
+  await page.evaluate(() => hplayer.loadAssets_({
+    basic: { source: 'assets/demo-alt.mp4' },
+    advanced_features: [{ name: 'tags', visible: true, data: { tagWebVtt: 'assets/tags.vtt' } }]
+  }));
+  await expect(marker).toHaveCount(1);
+  await expect(marker).toHaveAttribute('aria-label', 'Example tag');
+  expect(errors).toEqual([]);
+});
+
+test('tags support plain text, nested styles, and cues extending past the video', async({ page }) => {
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/assets/tags.vtt', (route) => route.fulfill({
+    contentType: 'text/vtt',
+    body: 'WEBVTT\n\n00:00:02.000 --> 00:00:04.000\nPlain tag\n\n00:00:05.000 --> 00:00:12.000\n<c.red><b>Nested tag</b></c>\n'
+  }));
+  await page.goto('/demo/tags.html');
+  const markers = page.locator('.h_player-tag-marker');
+  await expect(markers).toHaveCount(2);
+  await expect(markers.nth(0)).toHaveAttribute('aria-label', 'Plain tag');
+  await expect(markers.nth(0)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(markers.nth(1)).toHaveAttribute('aria-label', 'Nested tag');
+  await expect(markers.nth(1)).toHaveCSS('background-color', 'rgb(255, 0, 0)');
+});
+
+test('tags report VTT load errors without unhandled rejections', async({ page }) => {
+  const errors = [];
+  const logged = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') logged.push(message.text()); });
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/assets/tags.vtt', (route) => route.fulfill({ status: 404, body: 'not found' }));
+  await page.goto('/demo/tags.html');
+  await expect.poll(() => logged.some((message) => message.includes('Unable to load timeline tags')), { timeout: 15000 }).toBe(true);
+  await expect(page.locator('.h_player-tag-marker')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('all showcase example links resolve to built demo pages', async({ page, request }) => {
   await page.goto('/demo/index.html');
   const links = await page.locator('#example-library a').evaluateAll((anchors) => anchors.map((anchor) => anchor.href));
