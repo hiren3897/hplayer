@@ -41,9 +41,12 @@ const expressMode = class extends shaka.ui.Element {
     this.expressData = this.controls?.getPlayer().express_mode;
 
     this.expressPlaybackActive = false;
+    this.released_ = false;
 
     // The actual express button that will be displayed in the shaka UI container
     this.expressbutton_ = document.createElement('button');
+    this.expressbutton_.type = 'button';
+    this.expressbutton_.disabled = true;
     this.expressbutton_.classList.add('express-mode-button');
     this.expressbutton_.classList.add('shaka-tooltip');
     const icon = document.createElement('span');
@@ -56,13 +59,30 @@ const expressMode = class extends shaka.ui.Element {
     this.expressbutton_.setAttribute('data-i18n-aria-label-opt', '{ "status" : "off" }');
     this.parent.appendChild(this.expressbutton_);
 
-    this.eventManager.listenOnce(this.player, 'loaded', () => {
+    const initialize = () => {
       if (this.expressData) {
+        if (this.expressPlaybackActive) {
+          this.video.playbackRate = 1;
+          this.expressPlaybackActive = false;
+          this.expressbutton_.classList.remove('express-mode-active');
+          this.expressbutton_.setAttribute('data-i18n-aria-label-opt', '{ "status" : "off" }');
+          this.updateLocalization(this.expressbutton_);
+        }
+        this.expressModeStartTag_?.remove();
+        this.expressModeEndTag_?.remove();
+        this.expressSpeedLabel_?.remove();
         this.expressConfig = evaluateSeconds(this.expressData?.begin.toString(), this.expressData?.end.toString(), this.video?.duration);
         this.createExpressStartAndEndTagMark()
         this.createExpressSpeedLabel()
+        this.expressbutton_.disabled = false;
       }
-    })
+    };
+    this.eventManager.listen(this.player, 'loaded', initialize);
+    if (this.player.getAssetUri() && this.video.readyState >= 2) {
+      queueMicrotask(() => {
+        if (!this.released_ && !this.expressConfig) initialize();
+      });
+    }
 
     // on express button click it will start the express mode
     this.eventManager.listen(this.expressbutton_, 'click', () => {
@@ -120,6 +140,15 @@ const expressMode = class extends shaka.ui.Element {
         }
       }
     });
+  }
+
+  release() {
+    this.released_ = true;
+    if (this.expressPlaybackActive) this.video.playbackRate = 1;
+    this.expressModeStartTag_?.remove();
+    this.expressModeEndTag_?.remove();
+    this.expressSpeedLabel_?.remove();
+    super.release();
   }
 
   updateLocalization(element) {
