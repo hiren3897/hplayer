@@ -233,6 +233,89 @@ test('chapter demo displays both markers and navigates to the next chapter', asy
   expect(errors).toEqual([]);
 });
 
+test('playback speed demo changes and restores the actual playback rate', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/playback.html');
+  const video = page.locator('video').first();
+  await expect.poll(() => video.evaluate((element) => element.readyState)).toBeGreaterThanOrEqual(2);
+  await page.locator('.shaka-controls-button-panel .shaka-playbackrate-button').click();
+  const menu = page.locator('.shaka-playback-rates:visible');
+  await menu.locator('[data-rate="1.5"]').click();
+  await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(1.5);
+  await menu.locator('[data-rate="1"]').click();
+  await expect.poll(() => video.evaluate((element) => element.playbackRate)).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+for (const example of [
+  { name: 'fast-forward', button: '.shaka-fast-forward-button', rates: [2, 4, 8, 1], start: 1 },
+  { name: 'rewind', button: '.shaka-rewind-button', rates: [-1, -2, -4, -5, -8, 1], start: 8 }
+]) {
+  test(`${example.name} demo cycles its configured rates and returns to normal speed`, async({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+    await page.route('**/*', (route) => {
+      if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+      return route.abort();
+    });
+    await page.goto(`/demo/${example.name}.html`);
+    const video = page.locator('video').first();
+    await expect.poll(() => video.evaluate((element) => element.readyState)).toBeGreaterThanOrEqual(2);
+    await video.evaluate((element, start) => { element.muted = true; element.currentTime = start; }, example.start);
+    const button = page.locator(example.button);
+    for (const [index, rate] of example.rates.entries()) {
+      await button.click();
+      await expect.poll(() => page.evaluate(() => hplayer.player_.getPlaybackRate())).toBe(rate);
+      if (example.name === 'rewind' && index === 0) {
+        await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeLessThan(7.5);
+      }
+    }
+    await video.evaluate((element) => { element.currentTime = 4; });
+    await expect.poll(() => video.evaluate((element) => !element.seeking && element.currentTime >= 4)).toBe(true);
+    const position = await video.evaluate((element) => element.currentTime);
+    await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThan(position + 0.1);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('loop demo repeats the video and can be turned off', async({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() => { window.Asciidoctor = () => ({ convert: () => '' }); });
+  await page.route('**/*', (route) => {
+    if (new URL(route.request().url()).origin === 'http://127.0.0.1:8765') return route.continue();
+    return route.abort();
+  });
+  await page.goto('/demo/loop.html');
+  const video = page.locator('video').first();
+  await expect.poll(() => video.evaluate((element) => element.readyState)).toBeGreaterThanOrEqual(2);
+  const button = page.locator('.shaka-controls-button-panel .shaka-loop-button');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await video.evaluate((element) => {
+    element.muted = true;
+    element.currentTime = element.duration - 0.4;
+  });
+  await expect.poll(() => video.evaluate((element) => !element.seeking && element.currentTime > element.duration - 1)).toBe(true);
+  await video.evaluate((element) => element.play());
+  await expect.poll(() => video.evaluate((element) => element.currentTime), { timeout: 5000 }).toBeLessThan(3);
+  expect(await video.evaluate((element) => element.paused)).toBe(false);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(await video.evaluate((element) => element.loop)).toBe(false);
+  await video.evaluate((element) => { element.currentTime = element.duration - 0.4; });
+  await expect.poll(() => video.evaluate((element) => element.ended)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('share demo opens a keyboard-accessible panel and preserves full share parameters', async({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

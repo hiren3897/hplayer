@@ -13,6 +13,6 @@ const options = {
       'volume',
       'fullscreen'
     ],
-    rewindRates: [-1, -2, -4, -5, -8]
+    rewindRates: [-1, -2, -4, -5, -8, 1]
   }
 };
