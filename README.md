@@ -75,8 +75,15 @@ staging push saves the built SDK and demo as a workflow artifact. Test that
 exact build in the public [staging demo](https://hiren3897.github.io/hplayer/)
 before opening a PR from `staging` to `main`. After validation succeeds, GitHub
 Actions deploys the built demo to Pages without rebuilding it. Production should
-promote the validated build, not silently rebuild it. Production deployment,
-branch protection and artifact promotion are not configured yet.
+promote the validated build, not silently rebuild it. Production deployment
+and artifact promotion are not configured yet.
+
+GitHub branch protection requires pull requests and the `Build and test` check
+for both `staging` and `main`. Production PRs also require the
+`Require staging for production PRs` check. Branches must be up to date before
+merging. Force pushes and branch deletion are disabled for non-administrators.
+No approving review is required yet for the single-maintainer workflow, and
+administrators can bypass these rules for recovery; review is still expected.
 
 ## SDK integration
 
