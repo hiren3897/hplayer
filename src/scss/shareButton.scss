@@ -13,11 +13,16 @@
 
 .share-container {
   position: absolute; /* NO */
+  top: 48px;
+  left: 8px;
   background-color: #00000091; /* YES */
   padding: 8px; /* YES */
   box-shadow: 0 4rem 6rem rgb(0 0 0 / 30%); /* YES */
   z-index: 1000; /* YES */
   width: 100px; /* YES */
+  max-height: calc(100% - 56px);
+  overflow-y: auto;
+  box-sizing: border-box;
   border-radius: 1rem; /* YES */
   pointer-events: none;
 }
