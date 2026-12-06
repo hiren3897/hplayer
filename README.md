@@ -77,6 +77,9 @@ device-specific functionality still need dedicated end-to-end validation.
 The screenshot example tests PNG capture in Chromium using local clear video.
 Cross-origin capture requires CORS, and protected content may be unavailable
 to the canvas or appear blank.
+The forward and backward demo controls skip three seconds so they can be
+tested within the ten-second local sample; applications can configure their
+own skip intervals.
 
 The demo's playground lets you switch between local samples or load a public
 HTTPS media URL and copy the last successfully loaded configuration. Media is

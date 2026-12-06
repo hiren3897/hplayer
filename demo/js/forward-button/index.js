@@ -17,7 +17,7 @@ const options = {
       name: 'forward_button',
       visible: true,
       data: {
-        forwardSeconds: 20,
+        forwardSeconds: 3,
         color: 'yellow'
       },
       position: 2
