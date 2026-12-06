@@ -221,9 +221,15 @@ test('chapter demo displays both markers and navigates to the next chapter', asy
   await expect.poll(() => video.evaluate((element) => element.readyState)).toBeGreaterThanOrEqual(2);
   await expect(page.locator('.h_player-vod-chapter-markers > *')).toHaveCount(2);
   await video.evaluate((element) => { element.pause(); element.currentTime = 1; });
+  await expect.poll(() => video.evaluate((element) => element.seeking)).toBe(false);
+  await expect.poll(() => page.evaluate(() => hplayer.player_.activeChapter?.startTime)).toBe(0);
+  await video.evaluate((element) => {
+    window.chapterSeek = new Promise((resolve) => {
+      element.addEventListener('seeking', () => resolve(element.currentTime), { once: true });
+    });
+  });
   await page.locator('.next-chapter-button').click();
-  await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThanOrEqual(5);
-  expect(await video.evaluate((element) => element.currentTime)).toBeLessThan(6);
+  expect(await page.evaluate(() => window.chapterSeek)).toBeCloseTo(5, 1);
   expect(errors).toEqual([]);
 });
 
