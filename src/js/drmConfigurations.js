@@ -8,9 +8,14 @@ import shaka from 'shaka-player/dist/shaka-player.ui';
  * @return {Promise<Uint8Array>}
  */
 export const getFairPlayCert = async(url) => {
-  const response = fetch(`${url}`);
-  const res = await Promise.race([response]);
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`FairPlay certificate request failed (HTTP ${res.status}).`);
+  }
   const cert = await res.arrayBuffer();
+  if (!cert.byteLength) {
+    throw new Error('FairPlay certificate response is empty.');
+  }
   return new Uint8Array(cert);
 };
 
@@ -25,7 +30,11 @@ export const selectStreamFormat = function() {
   let noDrmType = ['hls', 'dash'];
 
   // eslint-disable-next-line no-mixed-operators
-  if (ua.os.name === 'Android' && ua.os.version >= 4.3 && ua.device.type === 'mobile' && ua.browser.name === 'Chrome' || ua.browser.name === 'Opera' || ua.browser.name === 'Firefox') {
+  if (ua.os.name === 'iOS' && ua.browser.name === 'Safari') {
+    browser = 'Safari';
+    drmType = 'hlsfairplay';
+    noDrmType = ['hls'];
+  } else if (ua.os.name === 'Android' && ua.os.version >= 4.3 && ua.device.type === 'mobile' && ua.browser.name === 'Chrome' || ua.browser.name === 'Opera' || ua.browser.name === 'Firefox') {
     if (ua.browser.name === 'Chrome' && parseInt(ua.browser.version) > 35) {
       browser = `${ua.browser.name}`;
       drmType = 'dashwidevine';
@@ -59,16 +68,6 @@ export const selectStreamFormat = function() {
       drmType = 'dashwidevine'; // TODO if not match any criteria what we provide.
       noDrmType = ['hls', 'dash'];
     }
-    // eslint-disable-next-line no-mixed-operators
-  } else if (ua.os.name === 'iOS' && ua.device.type === 'mobile' && ua.browser.name === 'Safari' && parseFloat(ua.browser.version) >= 13) {
-    browser = `${ua.browser.name}`;
-    drmType = 'hls';
-    noDrmType = ['hls'];
-    // eslint-disable-next-line no-mixed-operators
-  } else if (ua.os.name === 'iOS' && ua.device.type === 'tablet' && ua.browser.name === 'Safari' && parseFloat(ua.browser.version) >= 13) {
-    browser = `${ua.browser.name}`;
-    drmType = 'hls';
-    noDrmType = ['hls'];
     // eslint-disable-next-line no-mixed-operators
   } else if (ua.os.name === 'iOS' && ua.device.type === 'mobile' && ua.browser.name === 'Chrome' && parseInt(ua.browser.version) > 35) {
     browser = `${ua.browser.name}`;
