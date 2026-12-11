@@ -32,21 +32,10 @@ const BigLiveButton = class extends shaka.ui.Element {
     // Listen for clicks on the button to go to live
     this.eventManager.listen(this.bigLiveButton_, 'click', () => {
       if (this.player.getPlaybackRate() !== 1) {
-        this.video.playbackRate = 1;
+        this.player.cancelTrickPlay();
       }
       if (this.player.isLive()) {
         this.player.goToLive();
-      }
-    });
-
-    /**
-     * if seekbar is near the end edge change playback speed to normal
-     */
-    this.eventManager.listen(this.controls, 'timeandseekrangeupdated', () => {
-      if (this.video.currentTime > this.player.seekRange().end - 5) {
-        if (this.player.getPlaybackRate() !== 1) {
-          this.video.playbackRate = 1;
-        }
       }
     });
 
@@ -66,7 +55,7 @@ const BigLiveButton = class extends shaka.ui.Element {
     /*
      * Adjust CSS for button when on fullscreen or not
      */
-    document.addEventListener('fullscreenchange', (event) => {
+    this.eventManager.listen(document, 'fullscreenchange', () => {
       if (document.fullscreenElement) {
         this.bigLiveButton_.classList.remove('big-player-live-button');
         this.bigLiveButton_.classList.add('big-player-live-button-fullscreen');

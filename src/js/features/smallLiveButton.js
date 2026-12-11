@@ -36,21 +36,10 @@ const SmallLiveButton = class extends shaka.ui.Element {
       }
     });
 
-    /**
-     * if seekbar is near the end edge change playback speed to normal
-     */
-    this.eventManager.listen(this.controls, 'timeandseekrangeupdated', () => {
-      if (this.video.currentTime > this.player.seekRange().end - 5) {
-        if (this.player.getPlaybackRate() !== 1) {
-          this.video.playbackRate = 1;
-        }
-      }
-    });
-
     // listen to the click event and set the player to the live edge
     this.eventManager.listen(this.liveButton_, 'click', () => {
       if (this.player.getPlaybackRate() !== 1) {
-        this.video.playbackRate = 1;
+        this.player.cancelTrickPlay();
       }
       if (this.player.isLive()) {
         this.player.goToLive();
