@@ -27,28 +27,7 @@ if (dash.error || dash.status !== 0) {
   throw new Error(`Unable to generate DASH fixture: ${dash.error?.message || dash.stderr}`);
 }
 
-const encryptedDashDirectory = path.join(temporaryDirectory, 'encrypted-dash');
-fs.mkdirSync(encryptedDashDirectory);
-const encryptedDash = spawnSync('ffmpeg', [
-  '-hide_banner', '-loglevel', 'error', '-i', fixture, '-map', '0:v:0', '-c', 'copy',
-  '-f', 'dash', '-seg_duration', '1',
-  '-format_options', 'encryption_scheme=cenc-aes-ctr:encryption_key=00112233445566778899aabbccddeeff:encryption_kid=000102030405060708090a0b0c0d0e0f',
-  path.join(encryptedDashDirectory, 'manifest.mpd')
-], { encoding: 'utf8' });
-if (encryptedDash.error || encryptedDash.status !== 0) {
-  fs.rmSync(temporaryDirectory, { recursive: true });
-  throw new Error(`Unable to generate encrypted DASH fixture: ${encryptedDash.error?.message || encryptedDash.stderr}`);
-}
-const encryptedManifestPath = path.join(encryptedDashDirectory, 'manifest.mpd');
-const encryptedManifest = fs.readFileSync(encryptedManifestPath, 'utf8');
-const representation = '<Representation id="0"';
-if (!encryptedManifest.includes(representation)) {
-  fs.rmSync(temporaryDirectory, { recursive: true });
-  throw new Error('Encrypted DASH fixture has an unexpected manifest.');
-}
-fs.writeFileSync(encryptedManifestPath, encryptedManifest.replace(representation,
-  '<ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="cenc" ' +
-  'xmlns:cenc="urn:mpeg:cenc:2013" cenc:default_KID="00010203-0405-0607-0809-0a0b0c0d0e0f"/>' + representation));
+const encryptedDashDirectory = path.join(__dirname, 'fixtures/clearkey');
 
 const hlsDirectory = path.join(temporaryDirectory, 'hls');
 fs.mkdirSync(hlsDirectory);
