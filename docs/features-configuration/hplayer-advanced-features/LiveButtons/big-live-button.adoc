@@ -2,6 +2,8 @@
 
 - This feature has the same functionality as small live button but with a different appearance. It is placed beside the big play button in the center of the video player.
 - It is used to go back to live video.
+- Selecting it cancels Shaka trick play and seeks to the live edge. Routine
+  timeline updates do not reset playback speed, so Shaka can manage live sync.
 
 
 == How to configure and enable this feature

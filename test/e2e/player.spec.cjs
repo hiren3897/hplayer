@@ -393,6 +393,50 @@ for (const [name, source, live] of [
   });
 }
 
+for (const [name, selector] of [
+  ['small_live_button', '.player-live-button'],
+  ['big_live_button', '.big-player-live-button']
+]) {
+  test(`${name} preserves the rate on updates and cancels trick play when going live`, async({ page }) => {
+    const result = await page.evaluate(async({ name, selector }) => {
+      const host = document.createElement('div');
+      const video = document.createElement('video');
+      video.muted = true;
+      host.appendChild(video);
+      document.body.appendChild(host);
+      const player = new HPlayer(video, host, {
+        basic: { source: '/hls/live.m3u8' },
+        advanced_features: [{ name, visible: true }]
+      });
+      try {
+        await player.init_();
+        await video.play();
+        player.player_.trickPlay(1.1, false);
+        const before = video.playbackRate;
+        player.controls_.dispatchEvent(new Event('timeandseekrangeupdated'));
+        const after = video.playbackRate;
+        const originalSeekRange = player.player_.seekRange;
+        const originalGoToLive = player.player_.goToLive;
+        let goLiveCalls = 0;
+        player.player_.seekRange = () => ({ start: 0, end: video.currentTime + 10 });
+        player.player_.goToLive = () => { goLiveCalls++; };
+        video.dispatchEvent(new Event('timeupdate'));
+        const button = host.querySelector(selector);
+        const disabled = button.disabled;
+        button.click();
+        const clickedRate = player.player_.getPlaybackRate();
+        player.player_.seekRange = originalSeekRange;
+        player.player_.goToLive = originalGoToLive;
+        return { before, after, disabled, clickedRate, goLiveCalls, isLive: player.player_.isLive() };
+      } finally {
+        await player.destroy();
+        host.remove();
+      }
+    }, { name, selector });
+    expect(result).toEqual({ before: 1.1, after: 1.1, disabled: false, clickedRate: 1, goLiveCalls: 1, isLive: true });
+  });
+}
+
 test('reports a failed source without reporting it as loaded', async({ page }) => {
   const result = await page.evaluate(async() => {
     const host = document.createElement('div');
