@@ -27,6 +27,8 @@ if (dash.error || dash.status !== 0) {
   throw new Error(`Unable to generate DASH fixture: ${dash.error?.message || dash.stderr}`);
 }
 
+const encryptedDashDirectory = path.join(__dirname, 'fixtures/clearkey');
+
 const hlsDirectory = path.join(temporaryDirectory, 'hls');
 fs.mkdirSync(hlsDirectory);
 const hls = spawnSync('ffmpeg', [
@@ -123,8 +125,9 @@ const server = http.createServer((request, response) => {
     }
     content = fs.readFileSync(file);
     contentType = url.pathname.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t';
-  } else if (/^\/dash\/(?:manifest\.mpd|(?:init|chunk)-stream\d+-\d+\.m4s|init-stream\d+\.m4s)$/.test(url.pathname)) {
-    const file = path.join(dashDirectory, path.basename(url.pathname));
+  } else if (/^\/(?:dash|encrypted-dash)\/(?:manifest\.mpd|(?:init|chunk)-stream\d+-\d+\.m4s|init-stream\d+\.m4s)$/.test(url.pathname)) {
+    const directory = url.pathname.startsWith('/encrypted-dash/') ? encryptedDashDirectory : dashDirectory;
+    const file = path.join(directory, path.basename(url.pathname));
     if (!fs.existsSync(file)) {
       response.writeHead(404).end('Not found');
       return;
