@@ -8,6 +8,9 @@ DRM configuration are important and obligatory to set up if your video is DRM pr
 The demo's DRM lab accepts your own HTTPS stream and license configuration, or
 an opt-in public Shaka Widevine test sample. It does not verify general
 provider/device compatibility.
+The Chromium test suite decrypts a locally generated DASH fixture with Clear
+Key and verifies that a missing key fails. This does not test a DRM license
+server, Widevine, PlayReady, or FairPlay.
 FairPlay requires a certificate and may require provider-specific transforms.
 HPlayer has legacy FairPlay certificate and EZDRM code, but this path has not
 been validated on Safari; use explicit Shaka configuration and test with your
