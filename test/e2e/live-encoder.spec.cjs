@@ -5,8 +5,8 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 
-for (const outage of ['transient', 'sustained']) {
-test(`plays a real live HLS encoder and recovers from ${outage} segment failures`, async({ page }) => {
+for (const outage of ['transient', 'sustained', 'origin']) {
+test(`plays a real live HLS encoder and recovers from ${outage} failures`, async({ page }) => {
   test.setTimeout(90000);
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hplayer-live-encoder-'));
   const encoder = spawn('ffmpeg', [
@@ -26,10 +26,14 @@ test(`plays a real live HLS encoder and recovers from ${outage} segment failures
   const encoderExit = new Promise((resolve) => encoder.once('close', resolve));
   let remainingFailures = 0;
   let outageActive = false;
+  let blockPlaylist = false;
   let failedRequests = 0;
+  let failedPlaylists = 0;
   const failedSegments = new Set();
   const recoveredSegments = new Set();
   const sequences = [];
+  let successfulPlaylistsAfterOutage = 0;
+  let successfulSegmentsAfterOutage = 0;
   const server = http.createServer((request, response) => {
     const pathname = new URL(request.url, 'http://localhost').pathname;
     if (pathname !== '/live.m3u8' && !/^\/segment\d{5}\.ts$/.test(pathname)) {
@@ -38,11 +42,16 @@ test(`plays a real live HLS encoder and recovers from ${outage} segment failures
     }
     response.setHeader('Access-Control-Allow-Origin', '*');
     response.setHeader('Cache-Control', 'no-store');
-    if (pathname.endsWith('.ts') && (outageActive || remainingFailures > 0)) {
+    if ((pathname.endsWith('.ts') && (outageActive || remainingFailures > 0)) ||
+        (pathname.endsWith('.m3u8') && blockPlaylist)) {
       if (remainingFailures > 0) remainingFailures--;
-      failedRequests++;
-      failedSegments.add(pathname);
-      response.writeHead(503).end('Temporary segment failure');
+      if (pathname.endsWith('.ts')) {
+        failedRequests++;
+        failedSegments.add(pathname);
+      } else {
+        failedPlaylists++;
+      }
+      response.writeHead(503).end('Temporary origin failure');
       return;
     }
     fs.readFile(path.join(directory, path.basename(pathname)), (error, content) => {
@@ -53,9 +62,11 @@ test(`plays a real live HLS encoder and recovers from ${outage} segment failures
       if (pathname.endsWith('.m3u8')) {
         const match = content.toString().match(/#EXT-X-MEDIA-SEQUENCE:(\d+)/);
         if (match) sequences.push(Number(match[1]));
+        if (failedPlaylists && !outageActive) successfulPlaylistsAfterOutage++;
       } else if (failedSegments.has(pathname)) {
         recoveredSegments.add(pathname);
       }
+      if (pathname.endsWith('.ts') && failedPlaylists && !outageActive) successfulSegmentsAfterOutage++;
       response.writeHead(200, {
         'Content-Type': pathname.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t'
       }).end(content);
@@ -76,7 +87,7 @@ test(`plays a real live HLS encoder and recovers from ${outage} segment failures
     });
     const source = `http://127.0.0.1:${server.address().port}/live.m3u8`;
     await page.goto('/');
-    await page.evaluate(async(source) => {
+    await page.evaluate(async({ source, outage }) => {
       const host = document.createElement('div');
       const video = document.createElement('video');
       video.muted = true;
@@ -85,6 +96,9 @@ test(`plays a real live HLS encoder and recovers from ${outage} segment failures
       const player = new HPlayer(video, host, {
         basic: { source },
         player_configurations: {
+          ...(outage === 'origin' ? {
+            manifest: { retryParameters: { maxAttempts: 5, baseDelay: 150, backoffFactor: 1, fuzzFactor: 0 } }
+          } : {}),
           streaming: {
             retryParameters: { maxAttempts: 5, baseDelay: 150, backoffFactor: 1, fuzzFactor: 0 }
           }
@@ -96,7 +110,7 @@ test(`plays a real live HLS encoder and recovers from ${outage} segment failures
       });
       await player.init_();
       await video.play();
-    }, source);
+    }, { source, outage });
 
     await expect.poll(() => page.evaluate(() => window.liveEncoderTest.video.currentTime),
       { timeout: 15000 }).toBeGreaterThan(2);
@@ -111,8 +125,16 @@ test(`plays a real live HLS encoder and recovers from ${outage} segment failures
       await expect.poll(() => failedRequests, { timeout: 15000 }).toBe(2);
     } else {
       outageActive = true;
+      if (outage === 'origin') {
+        await expect.poll(() => failedRequests, { timeout: 15000 }).toBeGreaterThan(0);
+        blockPlaylist = true;
+      }
       const outageStarted = Date.now();
-      await expect.poll(() => failedRequests, { timeout: 15000 }).toBeGreaterThanOrEqual(5);
+      if (outage === 'origin') {
+        await expect.poll(() => failedPlaylists, { timeout: 15000 }).toBeGreaterThanOrEqual(5);
+      } else {
+        await expect.poll(() => failedRequests, { timeout: 15000 }).toBeGreaterThanOrEqual(5);
+      }
       await expect.poll(() => page.evaluate(() => window.liveEncoderTest.errors.map((error) => error.code)),
         { timeout: 20000 }).toContain(1001);
       await expect.poll(() => page.evaluate(() => window.liveEncoderTest.player.player_.isBuffering()),
@@ -120,8 +142,14 @@ test(`plays a real live HLS encoder and recovers from ${outage} segment failures
       const remainingOutage = 8000 - (Date.now() - outageStarted);
       if (remainingOutage > 0) await new Promise((resolve) => setTimeout(resolve, remainingOutage));
       outageActive = false;
+      blockPlaylist = false;
     }
-    await expect.poll(() => recoveredSegments.size, { timeout: 15000 }).toBeGreaterThan(0);
+    if (outage === 'origin') {
+      await expect.poll(() => successfulPlaylistsAfterOutage, { timeout: 15000 }).toBeGreaterThan(0);
+      await expect.poll(() => successfulSegmentsAfterOutage, { timeout: 15000 }).toBeGreaterThan(0);
+    } else {
+      await expect.poll(() => recoveredSegments.size, { timeout: 15000 }).toBeGreaterThan(0);
+    }
     const afterRecovery = await page.evaluate(() => ({
       time: window.liveEncoderTest.video.currentTime,
       frames: window.liveEncoderTest.video.getVideoPlaybackQuality().totalVideoFrames

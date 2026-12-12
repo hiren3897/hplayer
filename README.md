@@ -62,9 +62,12 @@ Widevine, PlayReady, FairPlay or a license provider. The live fixture is not a
 production stream or low-latency test; the recovery test uses configured
 retries for HTTP 503 failures. The sustained test blocks segment requests for
 at least eight seconds, verifies an error and buffering, then checks playback
-recovery; playlist requests and the encoder continue throughout. This does not
-test a complete network outage, encoder restart, or expired live window. Cast,
-Safari, Firefox and real mobile devices are not yet covered.
+recovery; playlist requests and the encoder continue throughout. Another test
+blocks both segment and playlist requests for at least eight seconds, verifies
+buffering and an error, and confirms that both requests and playback resume.
+The encoder continues in both cases. These tests do not simulate a device
+disconnect, encoder restart, or expired live window. Cast, Safari, Firefox and
+real mobile devices are not yet covered.
 
 The Clear Key fixture is a generated test pattern, not customer media. It uses
 public test keys in `test/e2e/clearkey.spec.cjs` and is kept as a fixture
