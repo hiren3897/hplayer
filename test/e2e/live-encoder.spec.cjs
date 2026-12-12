@@ -5,8 +5,9 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 
-test('plays a real live HLS encoder and recovers from transient segment failures', async({ page }) => {
-  test.setTimeout(60000);
+for (const outage of ['transient', 'sustained']) {
+test(`plays a real live HLS encoder and recovers from ${outage} segment failures`, async({ page }) => {
+  test.setTimeout(90000);
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hplayer-live-encoder-'));
   const encoder = spawn('ffmpeg', [
     '-hide_banner', '-loglevel', 'error', '-re',
@@ -24,6 +25,7 @@ test('plays a real live HLS encoder and recovers from transient segment failures
   encoder.on('error', (error) => { spawnError = error; });
   const encoderExit = new Promise((resolve) => encoder.once('close', resolve));
   let remainingFailures = 0;
+  let outageActive = false;
   let failedRequests = 0;
   const failedSegments = new Set();
   const recoveredSegments = new Set();
@@ -36,8 +38,8 @@ test('plays a real live HLS encoder and recovers from transient segment failures
     }
     response.setHeader('Access-Control-Allow-Origin', '*');
     response.setHeader('Cache-Control', 'no-store');
-    if (pathname.endsWith('.ts') && remainingFailures > 0) {
-      remainingFailures--;
+    if (pathname.endsWith('.ts') && (outageActive || remainingFailures > 0)) {
+      if (remainingFailures > 0) remainingFailures--;
       failedRequests++;
       failedSegments.add(pathname);
       response.writeHead(503).end('Temporary segment failure');
@@ -104,8 +106,21 @@ test('plays a real live HLS encoder and recovers from transient segment failures
       const { buffered, currentTime } = window.liveEncoderTest.video;
       return buffered.length ? buffered.end(buffered.length - 1) : currentTime;
     });
-    remainingFailures = 2;
-    await expect.poll(() => failedRequests, { timeout: 15000 }).toBe(2);
+    if (outage === 'transient') {
+      remainingFailures = 2;
+      await expect.poll(() => failedRequests, { timeout: 15000 }).toBe(2);
+    } else {
+      outageActive = true;
+      const outageStarted = Date.now();
+      await expect.poll(() => failedRequests, { timeout: 15000 }).toBeGreaterThanOrEqual(5);
+      await expect.poll(() => page.evaluate(() => window.liveEncoderTest.errors.map((error) => error.code)),
+        { timeout: 20000 }).toContain(1001);
+      await expect.poll(() => page.evaluate(() => window.liveEncoderTest.player.player_.isBuffering()),
+        { timeout: 20000 }).toBe(true);
+      const remainingOutage = 8000 - (Date.now() - outageStarted);
+      if (remainingOutage > 0) await new Promise((resolve) => setTimeout(resolve, remainingOutage));
+      outageActive = false;
+    }
     await expect.poll(() => recoveredSegments.size, { timeout: 15000 }).toBeGreaterThan(0);
     const afterRecovery = await page.evaluate(() => ({
       time: window.liveEncoderTest.video.currentTime,
@@ -120,7 +135,12 @@ test('plays a real live HLS encoder and recovers from transient segment failures
       mediaError: window.liveEncoderTest.video.error?.message
     }));
     expect(result.frames).toBeGreaterThan(afterRecovery.frames);
-    expect(result.errors).toEqual([]);
+    if (outage === 'transient') {
+      expect(result.errors).toEqual([]);
+    } else {
+      expect(result.errors.some((error) => error.code === 1001)).toBe(true);
+      expect(result.errors.every((error) => error.code === 1001)).toBe(true);
+    }
     expect(result.mediaError).toBeUndefined();
     expect(pageErrors).toEqual([]);
     expect(sequences.length).toBeGreaterThan(1);
@@ -142,3 +162,4 @@ test('plays a real live HLS encoder and recovers from transient segment failures
     }
   }
 });
+}
