@@ -111,6 +111,26 @@ provider-specific FairPlay transforms. It is not a validation of PlayReady or
 FairPlay playback. Use non-secret test URLs and content you are authorized to
 access. Requests go directly from the browser to the media and license services.
 
+### Opt-in Widevine validation
+
+The public Widevine tests open a separate visible Chrome session and contact
+Shaka's public test media and license servers. Install Chrome and run:
+
+```bash
+pnpm exec playwright test -c playwright.widevine.config.cjs
+```
+
+They test the deployed staging SDK with an unauthenticated license, Shaka's
+public test header, and a missing-header failure. Successful tests seek past
+the sample's clear lead and verify playback advances with Widevine. These tests
+depend on external services and Chrome's Widevine component, so they are not
+part of offline CI. Do not use real credentials in these tests or traces.
+
+On December 12, 2026, Chrome 158.0.8127.108 on macOS 27.0.1 passed these
+scenarios with the staging SDK. This is one browser and test provider, not a
+general DRM or device compatibility guarantee. FairPlay, PlayReady, license
+renewal and physical TV playback remain unverified.
+
 Work on feature branches and open a PR to `staging`. GitHub Actions checks for
 high and critical dependency advisories, runs the unit tests, builds the SDK
 and demo, and runs browser tests. A successful
