@@ -54,12 +54,14 @@ pnpm run test:e2e
 
 The browser tests package the current production bundle and use a locally
 generated MP4, DASH and HLS video; build first to avoid testing an old bundle.
-They cover Chromium playback, a bundled synthetic encrypted DASH fixture using Clear Key, a
-simulated sliding HLS live playlist, a failed load, thumbnails and multi-player
-playlist isolation. Clear Key is a test key system; this does not validate
+They cover Chromium playback, a bundled synthetic encrypted DASH fixture using
+Clear Key, simulated live HLS, a real local FFmpeg live HLS encoder with two
+temporary segment failures, a failed load, thumbnails and multi-player playlist
+isolation. Clear Key is a test key system; this does not validate
 Widevine, PlayReady, FairPlay or a license provider. The live fixture is not a
-real live encoder or low-latency test. Cast, Safari, Firefox and real mobile
-devices are not yet covered.
+production stream or low-latency test; the recovery test uses configured
+retries for short HTTP 503 failures, not a prolonged outage or encoder restart.
+Cast, Safari, Firefox and real mobile devices are not yet covered.
 
 The Clear Key fixture is a generated test pattern, not customer media. It uses
 public test keys in `test/e2e/clearkey.spec.cjs` and is kept as a fixture
